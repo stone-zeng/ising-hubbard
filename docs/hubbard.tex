@@ -1,0 +1,483 @@
+% !TeX program = pdflatex
+% Standalone REVTeX 4.2 Letter. Run pdflatex twice or latexmk -pdf.
+% The plots and bibliography are embedded. No external data files are read.
+% Supplemental Material follows the references. Input series are included as comments after \end{document}.
+\documentclass[aps,prl,reprint,amsmath,groupedaddress,nofootinbib]{revtex4-2}
+\usepackage[T1]{fontenc}
+\usepackage{newtxtext,newtxmath}
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\definecolor{navy}{HTML}{184D77}
+\definecolor{brick}{HTML}{B4441D}
+\definecolor{teal}{HTML}{00766A}
+\definecolor{axisink}{HTML}{252D34}
+\definecolor{refgray}{HTML}{52585F}
+\usepackage[colorlinks=true,linkcolor=navy,citecolor=navy,urlcolor=black,
+  pdfauthor={GPT-6.3 Astra},pdftitle={A Convergent Expansion for the Half-Filled Square-Lattice Hubbard Model}]{hyperref}
+\pgfplotsset{letter/.style={
+  width=\columnwidth,height=5.40cm,
+  axis line style={draw=axisink,line width=.42pt},
+  axis on top=false, tick align=inside, tick style={axisink,line width=.4pt},
+  tick label style={font=\footnotesize,text=axisink},label style={font=\small},
+  ymajorgrids,grid style={draw=black!14,line width=.32pt},
+  every axis plot/.append style={line width=.93pt,mark size=1.9pt},
+  legend style={font=\footnotesize,draw=none,fill=none,cells={anchor=west},
+    inner sep=1pt},legend image post style={line width=.9pt},
+  scaled ticks=false,
+}}
+\newcommand{\tr}{\operatorname{Tr}}
+\newcommand{\ee}{\mathrm e}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\pade}{Pad\'e}
+\newcommand{\ms}{m_{\mathrm s}}
+\newcommand{\eev}{\mathcal E}
+\newcommand{\eref}[1]{Eq.~(\ref{#1})}
+\newcommand{\lead}[1]{\par\textit{#1.}---}
+\newcommand{\linkdoi}[2]{\href{https://doi.org/#1}{#2}}
+
+\begin{document}
+\title{A Convergent Expansion for the Half-Filled Square-Lattice Hubbard Model}
+\author{GPT-6.3 Astra}
+\noaffiliation
+\date{2026-12-19}
+\begin{abstract}
+We derive a convergent expansion for the ground-state energy of the half-filled repulsive Hubbard model. Increasing the hopping while reducing a staggered field connects a N\'eel product state to the physical square lattice. The coefficients are finite sums over signed hopping paths. The sequence $n c_n$ of weighted coefficients consists of moments of a positive measure. This gives a uniform remainder bound and a large-order formula for the staggered magnetization. We compute eight orders on the infinite lattice. An extrapolation using the Goldstone singularity of the ordered phase gives energies within $0.004t$ per site of auxiliary-field Monte Carlo benchmarks at $U/t=2,4,6$, and $8$. At $U/t=4$ we obtain $E_0/t=-0.86115$, double occupancy $0.12683$, and staggered magnetization $0.2275$. The magnetization is particularly sensitive to truncation.
+\end{abstract}
+\maketitle
+
+How much information about a quantum antiferromagnet can be recovered by expanding about a single spin configuration? At half filling the nearest-neighbor Hubbard model on the square lattice interpolates between a nested Fermi surface and localized spins coupled by superexchange \cite{Hubbard,Arovas}. Series about an Ising reference state have long been used to study this crossover \cite{Shi}. The difficulty is to control the limit in which the field selecting the reference state vanishes. The low-energy spin excitations become especially important in this limit.
+
+We choose a path on which the fermionic trace has a simple domain of analyticity. The idea of reading an order parameter from a sequence of positive moments comes from the Lee--Yang description of the Ising model \cite{Moussa,Li}. For fermions the individual paths have both signs. We use the indefinite quadratic form of the fermionic Lee--Yang theorem \cite{Rayudu} to control the trace as the hopping and the staggered field vary together. The result separates the convergence question from the estimation of an observable with only a few coefficients.
+
+\lead{From the N\'eel state to zero field}
+On an even square torus of $V$ sites let $\eta_i=(-1)^{i_x+i_y}$ and take $t>0$, $U\geq0$. Define
+\begin{align}
+ W&=-t\sum_{\langle ij\rangle,\sigma}
+ (c^\dagger_{i\sigma}c_{j\sigma}+c^\dagger_{j\sigma}c_{i\sigma}),\nonumber\\
+ D&=U\sum_i(n_{i\uparrow}-\tfrac12)(n_{i\downarrow}-\tfrac12),\quad
+ M=\sum_i\eta_i(n_{i\uparrow}-n_{i\downarrow}).
+ \label{defs}
+\end{align}
+Each bond occurs once. Write $W=c^\dagger Kc$ and take $A\geq\|K\|$, with $A=4t$ in the bulk calculations. Our Hamiltonian is
+\begin{equation}
+ H(x)=D+q W-ApM,\qquad q=\sqrt{x},\quad p=\sqrt{1-x}.
+ \label{path}
+\end{equation}
+At $x=0$ the unique ground state $\Omega$ has one electron on each site, with $M=V$. At $x=1$ the physical hopping is restored. Let $e(x)$ be the ground-state energy per site in the thermodynamic limit. We use
+\begin{equation}
+ e(x)=-A-U/4+\sum_{n\ge1}c_n x^n,\qquad E_0=e(1)+U/4 .
+ \label{series}
+\end{equation}
+Thus $E_0$ is the energy per site for the conventional interaction $U n_{i\uparrow}n_{i\downarrow}$.
+
+\lead{Signed hopping paths}
+For a half-filled occupation state $C$, let $d_C$ count orbitals whose occupancies differ from $\Omega$ and $b_C$ count doubly occupied sites. The diagonal cost is $\Delta_C=Ap\,d_C+U b_C$. Let $\mathcal W_m$ contain sequences of $2m$ allowed hops from $C_0=\Omega$ back to $C_{2m}=\Omega$. Require the union of traversed bonds to be connected and fix the source of the first hop at the origin. Write $w_\omega=\prod_{j=0}^{2m-1}\langle C_{j+1}|W|C_j\rangle$ in any consistent orbital ordering and let $r$ count visits to $\Omega$ for $0\le j<2m$. With $a_n=\binom{2n}{n}/[4^n(2n-1)]$, we find
+\begin{equation}
+ c_n=Aa_n+\sum_{m=1}^{n}\sum_{\omega\in\mathcal W_m}
+ \frac{w_\omega}{r}[x^{n-m}\zeta^{r-1}]
+ \prod_{\substack{0\le j<2m\\ C_j\ne\Omega}}
+ \frac{1}{\zeta-\Delta_{C_j}} .
+ \label{walk}
+\end{equation}
+Brackets extract coefficients about the origin. This is a finite expression for each coefficient as a rational function of the couplings.
+
+To obtain \eref{walk}, hold $p$ fixed and subtract the reference energy. For $G=(\zeta-\Delta)^{-1}$, a contour about the isolated reference level gives the shift as
+$-\oint\log\det(1-qGW)\,\dd\zeta/(2\pi i)$.
+At order $q^{2m}$ the residue involves $\tr[(GW)^{2m}]/(2m)$. Cyclic averaging places the first step at one of the $r$ visits to $\Omega$, replacing $1/(2m)$ by $1/r$. Those visits supply the factor $\zeta^{-r}$. Independent bond amplitudes show that disconnected contributions cancel by additivity of the energy. Translation, accompanied by spin exchange when it interchanges sublattices, fixes the first source per unit volume. A closed sequence crosses each cut of its bounding rectangle at least twice. Its side lengths therefore obey $a+b\le m+2$ in lattice sites. This also proves stabilization of each coefficient with increasing volume.
+
+For $B=2A+U$, the first two orders are
+\begin{align}
+ c_1&=\frac A2-\frac{4t^2}{B},\nonumber\\
+ c_2&=\frac A8-\frac{4At^2}{B^2}
+ +\frac{t^4}{B^2}\left(\frac{64}{B}-\frac{48}{4A+U}-\frac2A\right).
+ \label{low}
+\end{align}
+The last bracket includes a fermion exchange cancellation. Two hops across a plaquette can connect the same two sources to the same two targets in either pairing. The exchange of like spins makes their amplitudes cancel. The surviving intermediate states after two hops have zero, one, or two doubly occupied sites. At $U=A=4t$, the first three $c_n/t$ are $5/3$, $1753/4320$, and $288341/1451520$. Sections S1 and S2 of the Supplemental Material give the recurrence and the explicit count at fourth order.
+
+\lead{Positivity after summing the paths}
+Although \eref{walk} contains signed terms, there is a finite positive measure $\rho$ on $[0,1]$ such that
+\begin{equation}
+ n c_n=\int_0^1\lambda^{n-1}\dd\rho(\lambda),\qquad
+ e'(x)=\int_0^1\frac{\dd\rho(\lambda)}{1-\lambda x}.
+ \label{moments}
+\end{equation}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[letter,height=5.32cm,xmin=.75,xmax=9.99,ymin=.19,ymax=.465,
+xtick={1,2,3,4,5,6,7,8},ytick={.2,.25,.3,.35,.4,.45},
+xlabel={Order $n$},ylabel={$c_n/(2A a_n)$},clip=false]
+\addplot[navy,mark=*] coordinates {
+ (1,0.43750000)(2,0.44335938)(3,0.44372092)(4,0.44306368)(5,0.44213836)(6,0.44114861)(7,0.44016267)(8,0.43920530)};
+\addplot[navy,dashed,mark=o,mark options={fill=white,solid}] coordinates {
+ (1,0.42857143)(2,0.42800822)(3,0.42517140)(4,0.42235751)(5,0.41979840)(6,0.41749429)(7,0.41541166)(8,0.41351651)};
+\addplot[teal,mark=square*,densely dashed,mark options={solid}] coordinates {
+ (1,0.41666667)(2,0.40578704)(3,0.39729525)(4,0.39057075)(5,0.38503266)(6,0.38033475)(7,0.37626182)(8,0.37267197)};
+\addplot[brick,mark=triangle*,mark size=2.3pt,densely dotted,mark options={solid}] coordinates {
+ (1,0.40000000)(2,0.37233333)(3,0.35417602)(4,0.34079409)(5,0.33026259)(6,0.32162108)(7,0.31432234)(8,0.30802520)};
+\addplot[refgray,mark=diamond*,mark size=2.2pt,dashdotted,mark options={solid}] coordinates {
+ (1,0.37500000)(2,0.32031250)(3,0.28710938)(4,0.26394653)(5,0.24648285)(6,0.23264360)(7,0.22128904)(8,0.21173129)};
+\node[anchor=west,fill=white,inner sep=1pt,font=\footnotesize,text=navy] at (axis cs:8.21,0.4392053) {$U/t=8$};
+\node[anchor=west,fill=white,inner sep=1pt,font=\footnotesize,text=navy] at (axis cs:8.21,0.4135165) {$6$};
+\node[anchor=west,fill=white,inner sep=1pt,font=\footnotesize,text=teal] at (axis cs:8.21,0.3726720) {$4$};
+\node[anchor=west,fill=white,inner sep=1pt,font=\footnotesize,text=brick] at (axis cs:8.21,0.3080252) {$2$};
+\node[anchor=west,fill=white,inner sep=1pt,font=\footnotesize,text=refgray] at (axis cs:8.21,0.2117313) {$0$};
+\end{axis}
+\end{tikzpicture}
+\caption{Infinite-lattice coefficients at $A=4t$ in spin-$1/2$ units. The limit of each sequence is the staggered magnetization. Even the free band ($U=0$), for which the limit vanishes, gives $0.212$ at order eight. Lines join discrete orders.}
+\label{fig:ratio}
+\end{figure}
+
+To see why, consider the full Fock-space trace $Z_\beta=\tr\exp[-\beta H(x)]$ at finite $V$. Write $S_{i\sigma,i\sigma}=\eta_i\sigma$, where $\sigma=\pm1$. Then $S^2=1$ and $SK=-KS$. Off the cut $[1,\infty)$ choose $\operatorname{Re}p>0$. Since $p^2+q^2=1$, $|\operatorname{Im}q|<\operatorname{Re}p$. The one-body generator $L=ApS-qK$ therefore obeys
+\begin{equation}
+ L^\dagger S+SL\succeq 2(A\operatorname{Re}p-\|K\||\operatorname{Im}q|)I\succ0.
+ \label{ineq}
+\end{equation}
+In particular $T=\exp(\epsilon L)$ satisfies $T^\dagger S T\succ S$ at any time step $\epsilon>0$. This inequality treats the complex hopping on our path directly.
+
+At time slice $\ell$ give each orbital $\alpha$ a variable $u_{\alpha\ell}$ for a deviation from $\Omega$. The diagonal matrices $P_{0\ell},P_{1\ell}$ of empty and occupied weights have entries $(u,1)$ for $S_{\alpha\alpha}=1$ and $(1,u)$ otherwise. The free trace polynomial is the determinant of the cyclic block operator
+\begin{equation}
+ (\mathcal B v)_\ell=P_{0\ell}v_\ell-s_\ell T P_{1,\ell+1}v_{\ell+1},
+ \qquad\prod_\ell s_\ell=-1 ,
+ \label{block}
+\end{equation}
+where $s_\ell=\pm1$. Indeed, block elimination gives $\prod_\ell\det P_{0\ell}$ times $\det(I+\prod_\ell TP_{1\ell}P_{0\ell}^{-1})$, the fermion trace formula \cite{Klich}. Polynomial continuation covers vanishing weights. For a null vector, comparing the $S$ forms on the two sides of each row and summing gives
+\begin{equation}
+ 0\le\sum_{\alpha,\ell}(|u_{\alpha\ell}|^2-1)|v_{\alpha\ell}|^2 .
+ \label{disk}
+\end{equation}
+Thus the determinant cannot vanish when all $|u_{\alpha\ell}|<1$.
+
+On a site, unequal deviations correspond to empty or doubly occupied states. Relative to single occupancy, the interaction gives these terms a factor $\kappa=\exp(-\epsilon U/2)$. The polynomial $1+\kappa(z+w)+zw$ is nonzero in the open bidisk, since $|1+\kappa z|^2-|\kappa+z|^2=(1-\kappa^2)(1-|z|^2)$. Multiplying by this factor and contracting equal occupation indices on each leg implements precisely the required weights. Asano contraction preserves nonvanishing in the polydisk \cite{Asano}. Taking the remaining variables to unity and the Trotter limit preserves nonvanishing by Hurwitz's theorem, since $Z_\beta(0)>0$.
+
+A sublattice gauge change and spin exchange make $Z_\beta$ even separately in $q$ and $p$. It is entire in $x$, grows at most as $\exp[C(1+\sqrt{|x|})]$, and is positive at $x=1$. Its zeros $x_j$ thus lie on $(1,\infty)$. Hadamard factorization yields \eref{moments} for $-(\beta V)^{-1}\log Z_\beta$, with masses $\lambda_j/(\beta V)$ at $\lambda_j=1/x_j$. The derivative on $0<x<1$ is at most $A/(2p)$, since the free energy is even and concave in $q$ at fixed $p$ and $|M|\le V$.
+
+This bound controls the total mass. Compactness and uniqueness of the real-axis energy pass \eref{moments} first to zero temperature and then to infinite volume. The finite-volume ground level is half filled near $x=0$. Its substitution into the characteristic polynomial of that particle sector gives zero throughout $0<x<1$ by analyticity, and at $x=1$ by continuity. For $S_N=\sum_{n=0}^N c_n$, where $c_0=e(0)$, integrating the geometric remainder gives
+\begin{equation}
+ 0\le e(1)-S_N\le\frac A2\int_0^1\frac{y^N\,\dd y}{\sqrt{1-y}}
+ \le\frac{A\sqrt{\pi}}{2\sqrt N}.
+ \label{tail}
+\end{equation}
+No assumption about magnetic order enters this estimate.
+
+\lead{Staggered order}
+Let $f(h)$ be the infinite-volume energy density of $D+W-hM$ and set $\ms=-f'(0^+)/2$ in spin-$1/2$ units. The one-sided derivative exists by concavity. Because the hopping changes only at order $p^2$,
+\begin{equation}
+ e(1)-e(1-p^2)=2A\ms p+o(p).
+ \label{cusp}
+\end{equation}
+The positive moments in \eref{moments} give the two limits
+\begin{equation}
+ \lim_{n\to\infty}\frac{c_n}{2A a_n}
+ =\lim_{N\to\infty}\frac{\sqrt{\pi N}}{2A}[e(1)-S_N]=\ms .
+ \label{mag}
+\end{equation}
+Indeed, monotonicity of $e'$ and secant bounds in \eref{cusp} imply $p e'(1-p^2)\to A\ms$. Karamata's Tauberian theorem \cite{BGT} then gives $\sum_{n\le N}n c_n/\sqrt N\to 2A\ms/\sqrt{\pi}$. Taking differences over proportional intervals and using monotonicity of $n c_n$ yields the first limit. Summation gives the second. The same upper estimates give zero in both limits if $\ms=0$.
+
+\lead{What a short series resolves}
+At $U=0$ the two bands in a staggered field give, for $A=4t$ and $\varepsilon_{\bf k}=-2t(\cos k_x+\cos k_y)$,
+\begin{align}
+ e(x)&=-A\big\langle\sqrt{1-x(1-\varepsilon_{\bf k}^2/A^2)}\,\big\rangle_{\bf k},
+ \nonumber\\
+ \frac{c_n}{2A a_n}&=\tfrac12\big\langle(1-\varepsilon_{\bf k}^2/A^2)^n\big\rangle_{\bf k}.
+ \label{band}
+\end{align}
+Brackets denote a normalized Brillouin-zone average. The endpoint energy is $-16t/\pi^2$. The logarithmic van Hove singularity makes convergence of the second line particularly slow. In fact,
+\begin{equation}
+ \frac{c_n}{2A a_n}=
+ \frac{\log(64n)+\gamma_{\rm E}}{2\pi^{3/2}\sqrt n}
+ +O\!\left(\frac{\log n}{n^{3/2}}\right).
+ \label{vh}
+\end{equation}
+To obtain the constant, write $|\varepsilon_{\bf k}|/A$ as the product of two independent absolute cosines using the sum and difference of the momenta. Its density at small $r$ is $(4/\pi^2)[\log(4/r)+O(r^2\log(1/r))]$. Substitution of $r=y/\sqrt n$ in \eref{band} gives \eref{vh}. Figure~\ref{fig:ratio} illustrates why an apparently large finite-order ratio cannot by itself establish long-range order.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{semilogyaxis}[letter,height=5.44cm,xmin=1.55,xmax=8.45,
+ymin=.139,ymax=230,xtick={2,4,6,8},ytick={.2,.5,1,2,5,10,20,50,100},
+yticklabels={$0.2$,$0.5$,$1$,$2$,$5$,$10$,$20$,$50$,$100$},
+xlabel={$U/t$},ylabel={$10^3 |E_{\rm est}-E_{\rm MC}|/t$},
+legend style={at={(.069,.993)},anchor=north west,font=\footnotesize,
+draw=none,fill=white,row sep=.45pt,inner sep=1pt}]
+\addplot[brick,densely dashed,mark=triangle*,mark size=2.5pt,mark options={solid}] coordinates {
+ (2,13.42006575)(4,6.21435558)(6,47.43602415)(8,10.90044340)};
+\addlegendentry{Direct \pade}
+\addplot[teal,dashdotted,mark=square,mark size=2.55pt,mark options={solid,fill=white}] coordinates {
+ (2,1.83628805)(4,0.83480570)(6,2.62185395)(8,6.30530667)};
+\addlegendentry{Curvature, $N=6$}
+\addplot[navy,mark=*,mark size=1.8pt] coordinates {
+ (2,0.78350087)(4,0.85204817)(6,0.23734150)(8,3.74575700)};
+\addlegendentry{Curvature, $N=8$}
+\end{semilogyaxis}
+\end{tikzpicture}
+\caption{Absolute energy differences from the central AFQMC values \cite{Qin}, on a logarithmic scale. $N$ counts input powers of $x$. At $U/t=4$ the two curvature estimates nearly coincide. At $U/t=6$ the eighth-order difference is smaller than the reported Monte Carlo uncertainty of $0.0003t$.}
+\label{fig:energy}
+\end{figure}
+
+\begin{table*}[t]
+\caption{Infinite square lattice at half filling. Energies per site use $Un_{i\uparrow}n_{i\downarrow}$. The $N=6,8$ energy columns use \eref{est}. Double occupancy and staggered magnetization use $N=8$. Parentheses give the uncertainties reported for auxiliary-field quantum Monte Carlo (AFQMC) \cite{Qin}. The series columns show finite-order estimates.}
+\label{tab:data}
+\begin{ruledtabular}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}crrrrrrrr@{}}
+&\multicolumn{4}{c}{Ground-state energy $E_0/t$}
+&\multicolumn{2}{c}{Double occupancy $\mathcal D$}
+&\multicolumn{2}{c}{Magnetization $\ms$}\\
+\cline{2-5}\cline{6-7}\cline{8-9}
+$U/t$ & Direct \pade & $N=6$ & $N=8$ & AFQMC & Series & AFQMC & Series & AFQMC\\
+\hline
+$2$ & $-1.16258$ & $-1.17416$ & $-1.17522$ & $-1.1760(2)$ & $0.19050$ & $0.1923(3)$ & $0.0998$ & $0.119(4)$\\
+$4$ & $-0.85409$ & $-0.86113$ & $-0.86115$ & $-0.8603(2)$ & $0.12683$ & $0.1262(2)$ & $0.2275$ & $0.236(1)$\\
+$6$ & $-0.70414$ & $-0.65408$ & $-0.65646$ & $-0.6567(3)$ & $0.08091$ & $0.0810(1)$ & $0.2983$ & $0.280(5)$\\
+$8$ & $-0.51340$ & $-0.51799$ & $-0.52805$ & $-0.5243(2)$ & $0.04832$ & $0.0540(1)$ & $0.2729$ & $0.26(3)$\\
+\end{tabular*}
+\end{ruledtabular}
+\end{table*}
+
+\lead{Continuing the energy to zero field}
+We obtain the bulk coefficients through $x^8$ by writing the state in intermediate normalization as $\exp(X)|\Omega\rangle$. Here $X$ creates holes in the occupied orbitals and particles in the unoccupied ones. Projecting $\exp(-X)H\exp(X)|\Omega\rangle$ onto each excited configuration gives a triangular recursion in $q$. The diagonal divisor is $\Delta_C$ evaluated at $p=1$ for the corresponding configuration. The linked amplitudes are stored modulo translations and square-lattice symmetries with the sign of each fermionic permutation. We evaluate the energy coefficients in rational arithmetic. An independent occupation-basis recursion on open rectangles reproduces the first five orders for each coupling in Fig.~\ref{fig:ratio}.
+
+Introduce $v=1-p$ and $\eev(v)=e(2v-v^2)+U/4$. Then $\eev(0)=-A$, $\eev'(0)=2c_1$ and $\eev(1)=E_0$. By \eref{cusp}, $\eev'(1^-)=2A\ms$. A direct \pade{} approximation in $v$ absorbs the square-root cusp in $x$. We use $[4/4]$ unless its denominator has a zero in $[0,1]$. This occurs at $v=0.51290$ for $U/t=2$, where we use $[4/3]$. A pole just outside the interval can still have a large effect. At $U/t=6$ one lies at $v=1.01702$.
+
+There is a second singularity to account for in the ordered phase. For a two-dimensional antiferromagnet with linearly dispersing Goldstone modes, a small staggered field $h$ gives the modes a mass proportional to $\sqrt{h}$ \cite{Hasenfratz,Hofmann}. The infrared part of their zero-point energy scales as the cube of this mass. Since $h=Ap$ and the change in hopping is $O(p^2)$, the resulting prediction is
+\begin{equation}
+ \eev(1-p)=E_0-2A\ms p-C_{\rm G}p^{3/2}+o(p^{3/2}).
+ \label{eft}
+\end{equation}
+The leading power beyond the linear term in $p$ is thus $(1-x)^{3/4}$. We use this ordered-phase prediction as input to an extrapolation. Equation~(\ref{moments}) holds independently of this input.
+
+Define the rescaled curvature
+\begin{equation}
+ R(v)=-\sqrt{1-v}\,\eev''(v).
+ \label{curve}
+\end{equation}
+The Goldstone term gives a finite contribution $3C_{\rm G}/4$ at $v=1$. With $N=2\ell+2$ input orders, let $R_\ell$ be the $[\ell/\ell]$ approximant from the first $2\ell+1$ coefficients of $R$. Integrating twice with the known initial data gives
+\begin{align}
+ \widehat E_0&=-A+2c_1-\int_0^1\sqrt{1-v}\,R_\ell(v)\,\dd v,\nonumber\\
+ 2A\widehat m_{\rm s}&=2c_1-\int_0^1\frac{R_\ell(v)}{\sqrt{1-v}}\,\dd v .
+ \label{est}
+\end{align}
+All eight curvature approximants in Table~\ref{tab:data} are free of poles on $[0,1]$, as checked by Sturm sequences. The double occupancy $\mathcal D=\langle n_{i\uparrow}n_{i\downarrow}\rangle$ follows from $\partial_U E_0$ at fixed $t$. We differentiate both the linked amplitudes and the linear system for the \pade{} coefficients. Neither the magnetization nor any Monte Carlo result is fitted.
+
+\lead{Comparison with simulations}
+The curvature estimate reduces the absolute energy discrepancy at each of the four couplings (Fig.~\ref{fig:energy}). At $U/t=4$, increasing $N$ from six to eight changes the energy by $0.000017t$, while the difference from AFQMC is $0.00085t$. Agreement of successive approximants can therefore substantially underestimate the systematic error. At $U/t=8$ the energy difference grows to $0.00375t$ and the double occupancy is about $11\%$ below the benchmark.
+
+The two integrals in \eref{est} explain why the ordered moment is more sensitive to finite order. An error in $R_\ell$ localized near $v=1$ is suppressed in the energy and enhanced in the magnetization. At $U/t=8$ the latter moves from $0.353$ to $0.273$ as $N$ increases from six to eight. The decrease of the eighth-order estimate between $U/t=6$ and $8$ is smaller than this change. At weak coupling, the slow decay in \eref{vh} further complicates the extraction. Nesting suggests an onset at $U_{\rm c}=0$ \cite{Arovas,Qin}. These orders cannot establish $\ms>0$ for all $U>0$ or determine its weak-coupling law.
+
+
+\lead{Bounds independent of the extrapolation}
+For even $N$, let $(\lambda_j,w_j)$ be the $N/2$-node Gaussian rule for $\rho$ determined by the first $N$ moments. Then
+\begin{equation}
+ E_0\ge G_N=-A+\sum_{j=1}^{N/2}w_j
+ \frac{-\log(1-\lambda_j)}{\lambda_j}.
+ \label{gauss}
+\end{equation}
+For $y<1$ the kernel $(1-y\lambda)^{-1}$ has nonnegative derivatives of all orders in $\lambda$. Hermite interpolation at the Gaussian nodes gives a polynomial minorant of degree at most $N-1$. Integrating first in $\lambda$ and then over $0\le y<1$ proves the bound. At $U/t=4$ the direct partial sum $S_8+U/4$ is $-1.37269t$, while $G_8=-1.06983t$.
+
+For an upper bound use the Slater determinant of $W-bM$ with $b=1.4t$. If $m=\langle M\rangle/V$ in this state, completion of the square gives $bm-Um^2/4\le b^2/U$. Hence
+\begin{equation}
+ E_0\le U/4-\big\langle\sqrt{\varepsilon_{\bf k}^2+b^2}\,\big\rangle_{\bf k}
+ +b^2/U .
+ \label{slater}
+\end{equation}
+A rational midpoint sum for the Gaussian resolvent and a binomial expansion with a geometric tail bound in \eref{slater} give the outward-rounded interval
+\begin{equation}
+ -1.06984\le E_0/t\le -0.79697\qquad (U/t=4).
+ \label{cert}
+\end{equation}
+The narrower discrepancies in Table~\ref{tab:data} are empirical. On a four-site open square, where many more orders are accessible, exact diagonalization gives $E_0/t=-0.5256871208655$ at the same interaction. With $A=2t$ the Gaussian errors at $N=64$ and $256$ are $6.99\times10^{-4}t$ and $5.83\times10^{-9}t$, respectively.
+
+\lead{Conclusion}
+The signed expansion reaches the physical Hubbard energy for every repulsive coupling at half filling. Its tail measures the staggered moment in the thermodynamic limit. Accounting for the Goldstone contribution improves the finite-order energy estimates, while the staggered magnetization remains sensitive to the endpoint. The principal computational limitation is the growth of the number of connected hopping configurations with order.
+
+\lead{Data availability}
+Code and input series for both figures and Table~\ref{tab:data} accompany this Letter.
+
+% The references are inline. Disable REVTeX's automatic BibTeX lookup.
+\makeatletter
+\let\auto@bib@innerbib\@empty
+\makeatother
+\begin{thebibliography}{99}
+\bibitem{Hubbard}
+J. Hubbard, \linkdoi{10.1098/rspa.1963.0204}{Proc. R. Soc. London A \textbf{276}, 238 (1963)}.
+\bibitem{Arovas}
+D. P. Arovas, E. Berg, S. A. Kivelson, and S. Raghu,
+\linkdoi{10.1146/annurev-conmatphys-031620-102024}{Annu. Rev. Condens. Matter Phys. \textbf{13}, 239 (2022)}.
+\bibitem{Shi}
+Z.-P. Shi and R. R. P. Singh, \linkdoi{10.1103/PhysRevB.52.9620}{Phys. Rev. B \textbf{52}, 9620 (1995)}.
+\bibitem{Moussa}
+P. Moussa, \href{https://www.numdam.org/item/AIHPA_1983__38_4_309_0/}{Ann. Inst. Henri Poincar\'e A \textbf{38}, 309 (1983)}.
+\bibitem{Li}
+J. Li, Y. Li, Y. Qi, and H.-Y. Sun, \href{https://github.com/DavetheSlayer/3d-ising-formalization-evidence/}{\emph{An exact solution to the three-dimensional Ising model: the arithmetic construction}}, manuscript (18 December 2026), Sec.~8 and Appendix~D.
+\bibitem{Rayudu}
+C. Rayudu, T. Misawa, A. Zhao, and J. Takahashi, \emph{Lee-Yang theorem for fermions}, \href{https://arxiv.org/abs/2609.23942}{arXiv:2609.23942}.
+\bibitem{Klich}
+I. Klich, \href{https://arxiv.org/abs/cond-mat/0209642}{arXiv:cond-mat/0209642}.
+\bibitem{Asano}
+T. Asano, \linkdoi{10.1143/JPSJ.29.350}{J. Phys. Soc. Jpn. \textbf{29}, 350 (1970)}.
+\bibitem{BGT}
+N. H. Bingham, C. M. Goldie, and J. L. Teugels, \emph{Regular Variation} (Cambridge University Press, Cambridge, 1987), Chap.~1.
+\bibitem{Qin}
+M. Qin, H. Shi, and S. Zhang, \linkdoi{10.1103/PhysRevB.94.085103}{Phys. Rev. B \textbf{94}, 085103 (2016)}, Sec.~IV.
+\bibitem{Hasenfratz}
+P. Hasenfratz and F. Niedermayer, \linkdoi{10.1007/BF01309171}{Z. Phys. B \textbf{92}, 91 (1993)}.
+\bibitem{Hofmann}
+C. P. Hofmann, \linkdoi{10.1016/j.nuclphysb.2016.01.018}{Nucl. Phys. B \textbf{904}, 348 (2016)}, Eq.~(4.19).
+\end{thebibliography}
+
+% Supplemental Material is part of this single, self-contained document.
+\onecolumngrid
+\clearpage
+\raggedbottom
+\setcounter{equation}{0}
+\renewcommand{\theequation}{S\arabic{equation}}
+\providecommand{\theHequation}{}
+\renewcommand{\theHequation}{supp.\arabic{equation}}
+\newcommand{\smhead}[2]{%
+  \par\addvspace{11pt}\noindent
+  \pdfbookmark[2]{S#1. #2}{supp.section.#1}%
+  \textbf{S#1.\quad #2}\par\nobreak\vspace{3pt}\noindent\ignorespaces}
+\newcommand{\smtop}[1]{%
+  \noindent{\large\bfseries #1}\par\nobreak\vspace{2pt}}
+\pdfbookmark[1]{Supplemental Material}{supp.first}
+\begin{center}
+  {\large\bfseries Supplemental Material}\par
+  \vspace{3pt}{\itshape Half-filled square-lattice Hubbard model}
+\end{center}
+\setlength{\abovedisplayskip}{7pt plus 2pt minus 2pt}
+\setlength{\belowdisplayskip}{7pt plus 2pt minus 2pt}
+
+\smhead{1}{Connected expansion about the staggered state}
+Choose an order for the orbitals. On site $i$ write $h_i=c_{i,\eta_i}$ for creation of a hole in the favored orbital and $d_i=c^\dagger_{i,-\eta_i}$ for creation of a particle in the other one. They act by exterior multiplication on the reference state. Their adjoints act by left Grassmann differentiation. With this convention a hop out of a favored orbital has the sign $-t\,d_jh_i=+t\,h_id_j$. Summing both orientations of each bond gives
+\begin{equation}
+ W=t\sum_{i\to j}\big(h_i d_j+\partial_{d_j}\partial_{h_i}\big),\qquad
+ D+\tfrac14 UV=\tfrac U2\sum_i (N_{h_i}+N_{d_i}-2N_{h_i}N_{d_i}),\qquad N_z=z\partial_z .
+\end{equation}
+Fix the reference amplitude to one and write the state as $\ee^X|\Omega\rangle$. The logarithm $X$ is even with zero constant term. For a monomial $S$ let $P(S)$ count sites carrying both variables. Write $X_z=N_z X$ and $[\,\cdot\,]_S$ for coefficient extraction in the chosen order. Since $\ee^{-X}\partial_z\ee^X=\partial_z+\partial_z X$, every nonempty projection of the Schr\"odinger equation becomes
+\begin{align}
+ \big[(A+U/2)|S|-UP(S)\big][X]_S
+ &=\bigg[A(1-p)\sum_z X_z+U\sum_i X_{h_i}X_{d_i}\nonumber\\
+ &\hspace{12mm}-tq\sum_{i\to j}
+ \Big(h_id_j+\partial_{d_j}\partial_{h_i}X+
+       (\partial_{d_j}X)(\partial_{h_i}X)\Big)\bigg]_S .
+ \label{sm:hrec}
+\end{align}
+The divisor is at least $A|S|$. Starting with $X=0$ at $q=0$, extract one power of $q$ at a time. The product without an explicit $q$ has two factors of strictly positive order. For the energy only the vacuum projection is needed,
+\begin{equation}
+ e(x)=-U/4-Ap+tq\sum_{j\sim0}[\partial_{d_j}\partial_{h_0}X]_{\varnothing}.
+ \label{sm:henergy}
+\end{equation}
+Thus $q^{15}$ in $X$ suffices for $x^8$. In \texttt{hubbard\_linked.cpp}, repeated variables give zero and sorting a product contributes the parity of the sorting permutation. An amplitude of order $r$ can be dropped if the remaining $2N-r$ hops cannot remove its excitations. Translating a monomial or applying a square symmetry requires sorting it again. To differentiate at fixed $t,A$, use $U+\epsilon$ throughout the recursion with $\epsilon^2=0$. This also differentiates the divisor.
+
+\smhead{2}{The fourth-order exchange cancellation}
+Keep $p$ fixed and put $B_p=2Ap+U$. There are $4V$ one-hop excitations, all of cost $B_p$. Two creations must have distinct sources and distinct targets, so there are $4V(4V-7)/2$ unordered pairs. Opposite hops on one bond give $2V$ pairs. A directed two-bond path with distinct ends gives $12V$ pairs. Every remaining pair has four distinct sites. On each elementary square either diagonal can serve as the two sources. For each choice the two matchings have opposite signs, canceling four pair contributions per square. The surviving counts for $d=0,1,2$ doubly occupied sites are therefore
+\begin{equation}
+ (N_0,N_1,N_2)=(2V,\,12V,\,8V^2-32V).
+\end{equation}
+The two time orders of a surviving pair add to an amplitude of magnitude $2t^2$. The normalization term from a return to $\Omega$ and the sum over excited intermediates give the fourth-order energy per site
+\begin{equation}
+ [q^4]e\big|_{p\ {\rm fixed}}=
+ \frac{16Vt^4}{B_p^3}-\frac{4t^4}{VB_p^2}\sum_{d=0}^{2}\frac{N_d}{4Ap+dU}.
+\end{equation}
+The terms proportional to $V$ cancel. Expanding $-Ap-4t^2q^2/B_p$ with $p=\sqrt{1-q^2}$ supplies the two remaining contributions to $c_2$ in \eref{low}.
+
+\smhead{3}{Independent check on open rectangles}
+Let $F_{ab}$ be the \emph{total} energy of an open $a\times b$ rectangle. For all coefficients through $x^N$, sum $(-1)^d\binom{3}{d}F_{ab}$ over ordered $a,b\ge1$ with $d=N+2-a-b$ between zero and three. A connected contribution of minimal size $i\times j$ occurs $(a-i+1)(b-j+1)$ times when it fits. Summing these multiplicities by excess perimeter gives $(1-z)^{-4}$. The weights multiply this by $(1-z)^3$, leaving multiplicity one whenever $i+j\le N+2$. The cut argument following \eref{walk} ensures this condition. The code \texttt{hubbard.py} evaluates $F_{ab}$ directly in the occupation basis through $N=5$.
+
+\clearpage
+\smtop{Convergence and numerical evaluation}
+\smhead{4}{From the finite trace to an endpoint estimate}
+For fixed values of the other variables in their open disks, a multiaffine factor has the form $a+bz+cw+dzw$. If it has no zero in the bidisk, then $a\ne0$ and the roots of $a+(b+c)t+dt^2$ lie outside the open disk. Their product gives $|d|\le |a|$, also immediate for $d=0$. Hence $a+d u$ is nonzero for $|u|<1$. This contraction retains exactly the two terms in which the paired labels agree. Pairing the two legs of the interaction factor with the corresponding deviation variables in \eref{block} gives weights $(1,\kappa,\kappa,1)$. The remaining variables can approach one radially. At $x=0$ the limiting trace is positive, which excludes the identically zero alternative in Hurwitz's theorem.
+
+Let $f_\beta=-(\beta V)^{-1}\log Z_\beta$. Differentiating the product over the zeros $x_j$ gives
+\begin{equation}
+ f_\beta'(y)=\int_0^1\frac{\dd\rho_{\beta,V}(\lambda)}{1-y\lambda},\qquad
+ \rho_{\beta,V}=\frac{1}{\beta V}\sum_j x_j^{-1}\delta_{1/x_j},\qquad
+ \rho_{\beta,V}([0,1])=f_\beta'(0)\le A/2 .
+\end{equation}
+\noindent Every weak limit yields the same analytic derivative because integrating from $0$ to $x<1$ recovers the unique real-axis free-energy difference. At fixed $V$, the zero-temperature limit therefore gives an analytic ground energy on $0<x<1$. The determinant of $H(x)-Ve(x)I$ restricted to the half-filled sector vanishes near zero and hence throughout this interval, here with $e$ denoting the finite-volume energy density. This justifies using the full Fock trace to compute the half-filled energy.
+
+For the limiting measure the derivative remainder after $N$ terms is
+\begin{equation}
+ e'(y)-\sum_{n=1}^N n c_n y^{n-1}=
+ \int_0^1\frac{(y\lambda)^N}{1-y\lambda}\,\dd\rho(\lambda)
+ \le y^N e'(y)\le\frac{A y^N}{2\sqrt{1-y}} .
+\end{equation}
+Integration and $y^N\le\exp[-N(1-y)]$ prove \eref{tail}. For $\ms>0$, the partial-sum asymptotic in the Letter implies $n c_n\sim A\ms/\sqrt{\pi n}$ by squeezing $n c_n$ between backward and forward averages on intervals of width $\epsilon n$, then taking $\epsilon\downarrow0$. For $\ms=0$ use the backward average alone. Since $a_n\sim(2\sqrt{\pi}n^{3/2})^{-1}$, summing the tail gives both normalizations in \eref{mag}.
+
+\smhead{5}{Extrapolation of the observables}
+For $i\ge1$ the coefficient of $v^i$ in $\eev$ is $b_i=\sum_{j=\lceil i/2\rceil}^{i}(-1)^{i-j}2^{2j-i}\binom{j}{i-j}c_j$. Form $r_j=[v^j]R$ by two derivatives and multiplication by $-\sqrt{1-v}$. The normalized denominator $Q=1+\sum_{i=1}^{\ell}Q_iv^i$ and numerator $P$ solve
+\begin{equation}
+ \sum_{i=1}^{\ell}r_{j-i}Q_i=-r_j\quad(\ell<j\le 2\ell),\qquad
+ P=[QR]_{\le\ell}.
+\end{equation}
+For the derivative of this system $LQ=b$, solve $L\dot Q=\dot b-\dot L Q$, where a dot denotes $\partial_U$. Evaluate $\partial_U(P/Q)=(\dot P Q-P\dot Q)/Q^2$. Under $v=1-s^2$ the two integrals of \eref{est} become integrals of $R_\ell(1-s^2)$ over $[0,1]$ with weights $2s^2$ and $2$, respectively. The energy derivative includes $2\dot c_1$. In conventional units the constants $-U/4$ and $+U/4$ cancel. Table~\ref{tab:data} uses the resulting derivative, with the same pole check as for the energy.
+
+\smhead{6}{Reproducing the energy interval}
+Set $t=1$, $U=A=4$. With eight exact coefficients the four-node Gaussian resolvent is the $[3/4]$ approximant of $e'(y)$, by matching the first eight moments. It is convex in $y$. Integrate it by midpoint sums on $y_j=1-(1-j/512)^2$ and round each weighted contribution down to a multiple of $10^{-16}$. Adding $-A$ gives a lower bound greater than $-1.069835$.
+
+For \eref{slater}, put $B=16+b^2$, $z=(16-\varepsilon_{\bf k}^2)/B$ and $\rho_0=16/B$. Counting closed square-lattice walks gives $\langle\varepsilon_{\bf k}^{2j}\rangle=\binom{2j}{j}^2$. Expand $\sqrt{B}\sqrt{1-z}$ to order 80 using these moments. Subtract $a_{81}\rho_0^{81}/(1-\rho_0)$ from the dimensionless partial sum and round $\sqrt{B}$ down to 18 decimals. This bounds the positive band average from below and yields the upper endpoint of \eref{cert}. The script \texttt{hubbard.py} uses rational arithmetic for both bounds. Its open-square calculation uses the four-site moments and $A=2$.
+
+\textit{Numerical checks.} In \texttt{finite.py}, compute the ordinary moments $\mu_j=(j+1)c_{j+1}$ and use the three-term recurrence of the orthogonal polynomials to build the Jacobi matrix. Its eigenvalues and $\mu_0$ times the squared first components of its normalized eigenvectors are the quadrature nodes and weights. For $N=256$ the calculation uses 316 decimal digits. A separate diagonalization of the four-site Hamiltonian in particle-number blocks gives the reference energy. The check on the infinite lattice compares the connected and rectangle coefficients before any extrapolation.
+
+
+\end{document}
+
+% Machine-readable inputs for the Letter. These comments are not typeset.
+% Square lattice, t=1 and A=4. The c_n are coefficients of the centered
+% ground energy e(x), including c_0=-4-U/4. Add U/4 to e(1) to obtain E_0.
+% For U=0, c_n/(2 A a_n) = (1/2) sum_{j=0}^n binom(n,j) binom(2j,j)^2/(-16)^j.
+% Each derivative is taken at fixed t and A using dual numbers.
+% The energy coefficients are rational. Derivatives are decimal approximations.
+%
+% U,n,c_n,dc_n_dU
+% 2,0,-9/2,-0.25
+% 2,1,8/5,0.04000000000000000083
+% 2,2,1117/3000,0.02061481481481480457
+% 2,3,7458947/42120000,0.01337050176134932898
+% 2,4,7137649402433/67021344000000,0.009654429316240196318
+% 2,5,902872950822955469/12497386239000000000,0.00742734536904583742
+% 2,6,9378183143790818640648231527/177731692374100999680000000000,0.005960253055580849377
+% 2,7,9318108920109633148816082107992121255099/229973905381832772993185633280000000000000,0.00492978084270034346
+% 2,8,34560366799741142818923599007488522396470103202548837/1071259645482362920626820747990712659968000000000000000,0.004171464913306825728
+% 4,0,-5,-0.25
+% 4,1,5/3,0.02777777777777777624
+% 4,2,1753/4320,0.0134490740740740803
+% 4,3,288341/1451520,0.008565393846581843829
+% 4,4,53574058067/438939648000,0.006152770599136033434
+% 4,5,683207165307433/8111604695040000,0.004732314604246547381
+% 4,6,61224309001797569527/981179703912038400000,0.003804585595503216702
+% 4,7,353140717616279890608338813243/7280876489551074513911808000000,0.003155426099927291506
+% 4,8,2005606445095182459648052705873623440081/51383258588354260148542546819153920000000,0.002678250012633554
+% 6,0,-11/2,-0.25
+% 6,1,12/7,0.02040816326530612082
+% 6,2,12919/30184,0.009124555539874909874
+% 6,3,138343767/650767040,0.005615160372604600068
+% 6,4,20105741836377/152331548723200,0.003959704475839715375
+% 6,5,115323269866811160857/1255822049331804416000,0.003011612754296746908
+% 6,6,16671804582625014540616618501/243401219354683507933347840000,0.002403529595640535328
+% 6,7,904168122383606138465624730583973647966843/16884823939402823763140183449035276288000000,0.001983370154108126358
+% 6,8,2898828161015424076211051895433133789755075390896831793/66931764579720605009194852356865135668335235563520000000,0.001677328263848081469
+% 8,0,-6,-0.25
+% 8,1,7/4,0.015625
+% 8,2,227/512,0.006429036458333333912
+% 8,3,1046869/4718592,0.003802738807819506552
+% 8,4,1003505627/7247757312,0.00261965183610165641
+% 8,5,807536910786011/8349416423424000,0.001961756623509190722
+% 8,6,1933750071459823127/26718132554956800000,0.001548439193395931193
+% 8,7,4312929672645496583809080853/76012531381694952898560000000,0.00126722651703888153
+% 8,8,39475593098322423660874606463338811/858151074286783340243582976000000000,0.001064832643996344681
+
+% AFQMC comparison from M. Qin, H. Shi, and S. Zhang, Phys. Rev. B 94,
+% 085103 (2016), Sec. IV. DOI 10.1103/PhysRevB.94.085103.
+% Conventional energy E_0 per site, double occupancy D, and staggered spin m_s.
+% U,E,sigma_E,D,sigma_D,m,sigma_m
+% 2,-1.1760,0.0002,0.1923,0.0003,0.119,0.004
+% 4,-0.8603,0.0002,0.1262,0.0002,0.236,0.001
+% 6,-0.6567,0.0003,0.0810,0.0001,0.280,0.005
+% 8,-0.5243,0.0002,0.0540,0.0001,0.26,0.03
