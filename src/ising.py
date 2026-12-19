@@ -20,6 +20,15 @@ from ising_cn import DATA, c, independent_checks, interpolate
 from ising_cn import a as binomial_weight
 
 
+# Inputs rounded once to 17 decimal places for the floating rotation solver.
+# The analysis recomputes and checks the three fields from high-field data.
+ROTATION_PATHS = {
+    "ratio": ("critical_path", "0.32849591660423357"),
+    "gap": ("critical_gap", "0.32852612712358844"),
+    "chi": ("critical_chi", "0.32847916972054040"),
+}
+
+
 def table(name):
     with (DATA / (name + ".csv")).open() as f:
         return [list(map(F, row)) for row in csv.reader(f)]
@@ -130,18 +139,21 @@ def all_poles(c, strong):
 
 
 def exponents(c, scale, sign, change):
-    # Biased at a critical point obtained from the separate modified-ratio
-    # calculation. F=(1-x)d log f/dx. With change, x=2u-u^2.
+    # F=(1-x)d log f/dx, optionally composed with x=2u-u^2.
+    # Treat the printed decimal inputs as rationals for the pole test.
     a = log_derivative([v * scale**i for i, v in enumerate(c)])
     f = [v - w for v, w in zip(a, [0] + a)]
     if change:
         f = reexpand(f)
     for n in range(len(f) - 2, len(f) + 1):
         for i, j in approximants(n):
-            p, q = mp.pade(f, i, j)
-            if any(0 < z <= 1 for z, res in positive_poles(p, q)):
+            pq = pade(f[:n], i, j)
+            if pq is None:
                 continue
-            yield n, i, j, sign * sum(p) / sum(q)
+            p, q = pq
+            if not sum(q) or pole_count(q):
+                continue
+            yield n - 1, i, j, sign * sum(p) / sum(q)
 
 
 def reexpand(c):
@@ -185,6 +197,20 @@ def reciprocal(y):
     return divide([F(1)] + [F(0)] * (len(y) - 1), y)
 
 
+def lagrange(obs, w):
+    """Compute obs(K) without first constructing the inverse K of w."""
+    assert w[0] == 0 and w[1] != 0 and len(obs) <= len(w)
+    n = len(obs) - 1
+    ratio = reciprocal(w[1 : n + 1])
+    power = [F(1)] + [F(0)] * (n - 1)
+    d = derivative(obs)
+    out = [obs[0]]
+    for i in range(1, n + 1):
+        power = mul(power, ratio)
+        out.append(sum(d[j] * power[i - 1 - j] for j in range(i)) / i)
+    return out
+
+
 def estimator(w, f):
     # w = 1 - (f/f0)^a. p tends to the inverse singular exponent in w.
     r = inverse(w)
@@ -195,7 +221,7 @@ def estimator(w, f):
     d = log_derivative(f)
     test = divide(d[:-1], derivative(d))
     test[1] += 1
-    assert compose(test, r[: len(test)]) == g
+    assert lagrange(test, w) == g
     return r, p, g
 
 
@@ -312,6 +338,8 @@ def inverse_analysis(out):
         rg, pg, kg = estimator(wg, gap)
         assert len(h) == len(gap)
         rest = weighted(log_derivative(compose(h, rg)))
+        # The ratio identity uses d/dk before reversion instead of d/dw after.
+        assert lagrange([-v for v in divide(log_derivative(h), log_derivative(gap))], wg) == rest
         trial(label, "g_chi", kc, lambda x: 1 / x)
         trial(label, "gamma_inv", pc)
         trial(label, "gamma_over_znu", rest, offset=1)
@@ -464,6 +492,7 @@ def nonlinear_fits(p, out):
         [(m, j, u, v) for m, chi, q in allq for j, (u, v) in enumerate(zip(chi, q))],
     )
     records = []
+    by_m = []
     summary = []
     for rho in (F(49, 100), F(52, 100), F(55, 100)):
         for n in range(9, len(p)):
@@ -473,6 +502,7 @@ def nonlinear_fits(p, out):
                 if m < 4:
                     continue
                 over_a = []
+                m_count = 0
                 for a in (F(0), F(1, 2), F(1)):
                     f = change(q[: n + 1], a, rho)
                     ab = []
@@ -492,13 +522,17 @@ def nonlinear_fits(p, out):
                             if ok:
                                 ab.append(alpha)
                     counts += len(ab)
+                    m_count += len(ab)
                     if ab:
                         over_a.append(median(ab))
                 if over_a:
                     mb.append(median(over_a))
+                if rho == F(52, 100) and n >= 12:
+                    by_m.append((n, m, m_count, len(over_a), median(over_a) if over_a else ""))
             assert mb
             summary.append((float(rho), n, counts, len(mb), median(mb), min(mb), max(mb)))
 
+    save(out, "alpha_by_m", "order,m,kept,coordinates,median_alpha", by_m)
     save(
         out, "nonlinear_fits", "rho,order,m,a,deg_A,deg_B,deg_D,lambda,distance,alpha,kept", records
     )
@@ -568,13 +602,65 @@ def inputs(out, gstar):
         energy = [r[1] / units for r in table(label)]
         if label == "critical_path":
             assert abs(real(energy[0]) + 1 + 2 / gstar) < mp.mpf("1e-14")
-            critical = list(map(real, energy))
         else:
             assert all(c(n, F(1, units)) == energy[n] for n in range(1, 9))
         columns.append([real(energy[n] / binomial_weight(n)) for n in range(1, 11)])
     save(out, "figure1", "n,g2,gstar,g5", [(n, *r) for n, r in enumerate(zip(*columns), 1)])
     assert all(b == 3 * c(int(j), "1/3") for j, b in table("rotation_g3")[1:])
-    return critical
+
+
+def field_sensitivity(out, fields):
+    """Hold the analysis protocol fixed while changing the estimated field."""
+    chi, gap, mag = (
+        [row[2] for row in table(name)] for name in ("high_2d_exact", "gap_2d", "weak_2d_exact")
+    )
+    fits, summary, main = [], [], {}
+    for origin, (path, decimal_k) in ROTATION_PATHS.items():
+        k = F(decimal_k)
+        field = fields[origin]
+        assert abs(real(k) - 1 / field) < mp.mpf("5.1e-18")
+        rows = table(path)
+        assert [row[0] for row in rows] == list(range(13))
+        rot = [r[1] for r in rows]
+        assert abs(rot[0] + 1 + 2 * k) < F(1, 10**14)
+        assert all(abs(rot[n] - c(n, k)) < F(1, 10**13) for n in range(1, 9))
+        for label, y, scale, sign, r in (
+            ("beta", mag, 1 / k**2, -1, 0),
+            ("gamma", chi, k, 1, 0),
+            ("znu", gap, k, -1, 0),
+            ("inv_delta_r2", rot, F(1), 1, 2),
+            ("inv_delta_r3", rot, F(1), 1, 3),
+        ):
+            for _ in range(r):
+                y = derivative(y)
+            values = []
+            for transform in (0, 1):
+                sample = []
+                for degree, l, m, b in exponents(y, scale, sign, transform):
+                    value = 2 * r - 1 - 2 * b if r else b
+                    fits.append((origin, label, transform, degree, l, m, real(value)))
+                    sample.append(value)
+                if not sample:
+                    raise ValueError(f"No admissible fit for {origin}/{label}/{transform}")
+                values.append((real(median(sample)), len(sample)))
+            (direct, nd), (mapped, nm) = values
+            summary.append((origin, field, decimal_k, label, direct, mapped, nd, nm))
+            if origin == "ratio":
+                main[label] = (direct, mapped)
+    save(out, "exponent_fits", "field,quantity,sqrt_transform,degree,L,M,value", fits)
+    save(
+        out,
+        "field_sensitivity",
+        "field,g,k_input,quantity,direct,sqrt_transform,kept_direct,kept_mapped",
+        summary,
+    )
+    save(
+        out,
+        "exponent_sensitivity",
+        "quantity,direct,sqrt_transform",
+        [(key, *v) for key, v in main.items()],
+    )
+    return main
 
 
 def scaling(nu, eta):
@@ -592,15 +678,14 @@ def run(out, checks=False):
     if checks:
         print("Checking pinned clusters and independent open rectangles.", flush=True)
         assert independent_checks(out) == polynomials[:9]
-    chi, gap, mag = (
-        [real(row[2]) for row in table(name)]
-        for name in ("high_2d_exact", "gap_2d", "weak_2d_exact")
+    chi, mag = (
+        [real(row[2]) for row in table(name)] for name in ("high_2d_exact", "weak_2d_exact")
     )
     ratios = list(modified_ratio(chi))
     save(out, "modified_ratio", "n,g_direct,g_ext_0504,g_ext_045,g_ext_055", ratios)
     ratio = {r[0]: r[2] for r in ratios}
     gstar = ratio[16]
-    rot = inputs(out, gstar)
+    inputs(out, gstar)
     save(out, "weak_poles", "n,L,M,pole_index,g,residue,status", all_poles(mag, False))
 
     qmc = mp.mpf("3.044330")  # Huang et al. Used only for the vertical origin of Fig. 2.
@@ -609,41 +694,37 @@ def run(out, checks=False):
         vals = (inv["square", "g_chi", n], inv["square", "g_gap", n], ratio[n])
         fig2.append((n, *vals, *(1000 * (v - qmc) for v in vals)))
     save(out, "figure2", "n,g_chi,g_gap,g_ratio,offset_chi,offset_gap,offset_ratio", fig2)
-    fits, estimates = [], {}
-    for transform in (0, 1):
-        for label, y, scale, sign, r in (
-            ("beta", mag, gstar**2, -1, 0),
-            ("gamma", chi, 1 / gstar, 1, 0),
-            ("znu", gap, 1 / gstar, -1, 0),
-            ("inv_delta_r2", rot, 1, 1, 2),
-            ("inv_delta_r3", rot, 1, 1, 3),
-        ):
-            for _ in range(r):
-                y = [i * v for i, v in enumerate(y) if i]
-            sample = []
-            for n, l, m, b in exponents(y, scale, sign, transform):
-                value = 2 * r - 1 - 2 * b if r else b
-                fits.append((label, transform, n, l, m, value))
-                sample.append(value)
-            estimates[label, transform] = median(sample)
-    save(out, "exponent_fits", "quantity,sqrt_transform,n,L,M,value", fits)
-    save(
-        out,
-        "exponent_sensitivity",
-        "quantity,direct,sqrt_transform",
-        [(name, v, estimates[name, 1]) for (name, change), v in estimates.items() if not change],
+    estimates = field_sensitivity(
+        out, {"ratio": gstar, "gap": inv["square", "g_gap", 16], "chi": inv["square", "g_chi", 16]}
     )
-    labels = ["beta", "gamma", "znu", "eta", "1/delta", "alpha"]
-    values = [estimates[t, 1] for t in labels[:3]]
-    values += [2 - inv["square", "gamma_over_znu", 16], estimates["inv_delta_r2", 1], alpha]
+    eta = 2 - inv["square", "gamma_over_znu", 16]
     # Reference columns use external central values, with z=1 and hyperscaling.
     mc = scaling(mp.mpf(".62998"), mp.mpf(".036284"))
     bootstrap = scaling(1 / (3 - mp.mpf("1.41262528")), 2 * mp.mpf(".518148806") - 1)
-    save(out, "table1", "exponent,series,MC_3D,bootstrap", zip(labels, values, mc, bootstrap))
+    rows = [
+        (label, *estimates[label], mc[j], bootstrap[j])
+        for j, label in enumerate(("beta", "gamma", "znu"))
+    ]
+    # eta comes from the unbiased exponent ratio. No mapped fit is assigned.
+    rows.append(("eta", eta, "", mc[3], bootstrap[3]))
+    for r in (2, 3):
+        key = f"inv_delta_r{r}"
+        rows.append((key, *estimates[key], mc[4], bootstrap[4]))
+    save(out, "table1", "exponent,direct,sqrt_transform,MC_3D,bootstrap", rows)
+    save(
+        out,
+        "alpha_benchmarks",
+        "nonlinear14,hyperscaling_from_gap,MC_3D,bootstrap",
+        [(alpha, 2 - 3 * estimates["znu"][1], mc[5], bootstrap[5])],
+    )
     plaquette(out)
     threshold(out)
     print("Ising   g_chi, g_gap, g_star =", ", ".join(mp.nstr(v, 9) for v in fig2[-1][1:4]))
-    print("Ising   " + ", ".join(f"{k}={mp.nstr(v, 6)}" for k, v in zip(labels, values)))
+    print(
+        "Ising   direct / mapped",
+        ", ".join(f"{name}={mp.nstr(a, 5)}/{mp.nstr(b, 5)}" for name, (a, b) in estimates.items()),
+    )
+    print(f"Ising   eta={mp.nstr(eta, 5)}, exploratory alpha={mp.nstr(alpha, 5)}")
 
 
 if __name__ == "__main__":

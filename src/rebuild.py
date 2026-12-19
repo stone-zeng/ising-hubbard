@@ -14,7 +14,6 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 DATA = HERE / "data"
-CRITICAL_K = "0.32849591660423357"  # 1/g_star from the modified susceptibility ratios
 
 
 def compile_mode(dest, gmp_root, name, source, *macros, exact=True):
@@ -48,9 +47,10 @@ def compute(exe, out, name, args, n, angle=False):
     with (DATA / "ising" / (name + ".csv")).open() as f:
         ref = [list(map(F, row)) for row in csv.reader(f)]
     assert len(rows) == (15 if angle else n + 1)
-    assert all(int(r[0]) == j for j, r in enumerate(rows))
+    assert all(r[0] == j for j, r in enumerate(rows))
     expected = [row[: n + 2] for row in ref] if angle else ref[: n + 1]
-    if name == "critical_path":
+    assert len(expected) == len(rows)
+    if name.startswith("critical_"):
         assert all(
             len(row) == 2 and abs(row[1] - check[1]) < F(1, 10**12)
             for row, check in zip(rows, expected)
@@ -82,6 +82,8 @@ def sample(exe, out, full):
 
 
 def rebuild_ising(args, out, build):
+    from ising import ROTATION_PATHS
+
     def solver(name, source, *macros):
         return compile_mode(
             build,
@@ -106,7 +108,9 @@ def rebuild_ising(args, out, build):
         n = order(top)
         compute(bulk, out, name, ("ising", n, field, exchange, field, 2), n)
     n = order(12)
-    compute(solver("floating", "bulk"), out, "critical_path", ("ising", n, 1, CRITICAL_K, 1, 2), n)
+    floating = solver("floating", "bulk")
+    for name, k in ROTATION_PATHS.values():
+        compute(floating, out, name, ("ising", n, 1, k, 1, 2), n)
     compute(solver("weak", "bulk", "WEAK_FIELD"), out, "weak_2d_exact", (n, 2), n)
     n = order(11)
     compute(solver("angle", "bulk", "ANGLE_SERIES=14"), out, "angle_low", (n,), n, angle=True)
@@ -125,42 +129,29 @@ def rebuild_ising(args, out, build):
 
 
 # Hubbard calculation
-def generate(binary, path, u, n, dual, exact):
-    from hubbard import read_coefficients
-
-    print(f"{binary.name}   U/t={u}   order {n}", flush=True)
-    with path.open("w") as f, path.with_suffix(".log").open("w") as log:
-        subprocess.run([str(binary), str(n), str(u)], stdout=f, stderr=log, check=True)
-    c, dc = read_coefficients(u)
-    with path.open() as f:
-        rows = list(csv.reader(f))
-    assert [int(row[0]) for row in rows] == list(range(n + 1))
-    for j, row in enumerate(rows):
-        error = abs(F(row[1]) - c[j])
-        assert (error == 0) if exact else (error < F(1, 10**12))
-        if dual:
-            assert abs(F(row[2]) - dc[j]) < F(1, 10**12)
-
-
 def rebuild_hubbard(args, dest, build):
-    from hubbard import COUPLINGS
+    from hubbard import SERIES_COUPLINGS, tag_for_u, read_coefficients
 
-    def solver(name, exact, dual):
-        macros = ["DERIVATIVE"] if dual else []
-        return compile_mode(build, args.gmp_root, name, "hubbard_linked.cpp", *macros, exact=exact)
-
-    if not args.full:
-        checker = solver("linked_exact_dual", True, True)
-        for u in COUPLINGS:
-            generate(checker, dest / f"exact6_U{u}.csv", u, 6, True, True)
-    else:
-        exact = solver("linked_exact", True, False)
-        dual = solver("linked_dual", False, True)
-        for u in COUPLINGS:
-            generate(exact, dest / f"series_U{u}.csv", u, 8, False, True)
-            generate(dual, dest / f"response_U{u}.csv", u, 8, True, False)
+    binary = compile_mode(
+        build, args.gmp_root, "linked_exact_dual", "hubbard_linked.cpp", "DERIVATIVE", exact=True
+    )
+    n = 8 if args.full else 6
+    for u in SERIES_COUPLINGS:
+        label = tag_for_u(u)
+        print(f"{binary.name}   U/t={u}   order {n}", flush=True)
+        with (dest / f"exact_U{label}.log").open("w") as log:
+            rows = evaluate(binary, log, (n, u))
+        c, dc = read_coefficients(u)
+        assert rows == [[j, c[j], dc[j]] for j in range(n + 1)], f"Exact dual mismatch at U/t={u}"
+        if args.full:
+            with (dest / f"series_U{label}.csv").open("w", newline="") as f:
+                csv.writer(f, lineterminator="\n").writerows(row[:2] for row in rows)
+        name = f"response_U{label}" if args.full else f"exact6_U{label}"
+        with (dest / f"{name}.csv").open("w", newline="") as f:
+            csv.writer(f, lineterminator="\n").writerows(rows)
+    if args.full:
         shutil.copyfile(DATA / "hubbard" / "afqmc.csv", dest / "afqmc.csv")
-    print("All regenerated inputs agree with the archived coefficients.")
+    print("All regenerated Hubbard coefficients and derivatives match exactly.")
 
 
 def main():

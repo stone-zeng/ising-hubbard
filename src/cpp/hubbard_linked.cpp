@@ -5,6 +5,7 @@
 // at fixed t, A, and x. Compile with -DUSE_GMP for exact arithmetic.
 #include <algorithm>
 #include <array>
+#include <charconv>
 #include <chrono>
 #include <cmath>
 #include <cstdint>
@@ -13,6 +14,7 @@
 #include <iostream>
 #include <stdexcept>
 #include <string>
+#include <string_view>
 #include <unordered_map>
 #include <vector>
 #ifdef USE_GMP
@@ -407,19 +409,34 @@ static vector<Scalar> run() {
     }
     return E;
 }
+
+// Accept a nonnegative U/t such as "4" or "1/4", without rounding through double.
+static bool natural(string_view token, int &value) {
+    if (token.empty())
+        return false;
+    auto end = token.data() + token.size();
+    auto result = from_chars(token.data(), end, value);
+    return result.ec == errc{} && result.ptr == end && value >= 0;
+}
+
 int main(int argc, char **argv) {
     if (argc < 3 || argc > 4) {
-        cerr << "usage: linked order integer_U [dimension=2]\n";
+        cerr << "usage: linked order U[/denominator] [dimension=2]\n";
         return 1;
     }
-    N = stoi(argv[1]);
-    int interaction = stoi(argv[2]);
-    dim = argc == 4 ? stoi(argv[3]) : 2;
-    if (N < 1 || N > CAP / 2 || interaction < 0 || (dim != 1 && dim != 2) ||
-        to_string(interaction) != argv[2])
+    string_view u(argv[2]);
+    auto slash = u.find('/');
+    int numerator = 0, denominator = 1;
+    dim = 2;
+    if (!natural(argv[1], N) || N < 1 || N > CAP / 2 ||
+        !natural(u.substr(0, slash), numerator) ||
+        (slash != string_view::npos && !natural(u.substr(slash + 1), denominator)) ||
+        !denominator || (argc == 4 && !natural(argv[3], dim)) || (dim != 1 && dim != 2)) {
+        cerr << "Expected a positive order, a nonnegative rational U/t and dimension 1 or 2.\n";
         return 1;
+    }
     A = 2 * dim;
-    repulsion = interaction;
+    repulsion = Scalar(numerator) / Scalar(denominator);
 #ifdef DERIVATIVE
     repulsion.b = 1;
 #endif

@@ -44,13 +44,13 @@
 \noaffiliation
 \date{2026-12-19}
 \begin{abstract}
-We derive a convergent expansion for the ground-state energy of the square-lattice transverse-field Ising model by rotating a field of fixed magnitude. The expansion reaches zero longitudinal field in both phases and at the quantum critical point. Its coefficients are rational functions of $J/\Gamma$ and, when multiplied by their order, form a positive moment sequence. Their large-order amplitude yields the spontaneous magnetization and a limiting formula for the critical field. At finite order, separate extrapolations of the susceptibility and the gap give $\Gamma_{\mathrm c}/J\simeq3.044$. Eliminating the field between these observables yields $\gamma/(z\nu)\simeq1.963$ without specifying the critical coupling.
+We derive a convergent expansion for the ground-state energy of the square-lattice transverse-field Ising model by rotating a field of fixed magnitude. The expansion reaches zero longitudinal field on both sides of the transition and at criticality. Its coefficients are rational functions of $J/\Gamma$ and, weighted by their order, form a positive moment sequence. Their asymptotic amplitude yields the spontaneous magnetization and a limiting formula for the critical field. Independent finite-region inequalities give $2.778<\Gamma_{\rm c}/J<3.3154$. At finite order, continuation of the susceptibility and gap series gives $\Gamma_{\rm c}/J\simeq3.044$. Eliminating the coupling between these observables yields $\gamma/(z\nu)\simeq1.963$. We quantify how the other exponent estimates change with the assumed critical field and the continuation variable.
 \end{abstract}
 \maketitle
 
 In a transverse field, the square-lattice Ising ferromagnet undergoes a zero-temperature transition at a field known accurately from series expansions and quantum Monte Carlo simulations \cite{He,Huang}. Its critical exponents belong to the three-dimensional Ising universality class \cite{Suzuki,Hasenbusch,Chang}, while the critical field depends on the lattice. An expansion about either phase encounters a singularity at the transition. Can a single convergent expansion describe both phases and identify which one the system occupies?
 
-The classical Ising pressure admits a representation in terms of moments of Lee--Yang zeros \cite{LeeYang,Moussa}. Recent work proposes a convergent arithmetic expansion for the three-dimensional pressure \cite{Li} and examines restrictions on the differential equations it can satisfy \cite{LiDiff}. The quantum-to-classical mapping requires an anisotropic limit in imaginary time \cite{Suzuki}. Here we instead rotate the applied field directly in the quantum Hamiltonian. This gives a product reference state at every coupling, with the distinction between the two phases encoded in the large-order coefficients.
+The classical Ising pressure can be expressed through moments of Lee--Yang zeros \cite{LeeYang,Moussa}. A recent arithmetic construction for the three-dimensional pressure \cite{Li} and a study of its differential equations \cite{LiDiff} motivate the question for quantum spins. The quantum-to-classical mapping involves an anisotropic limit in imaginary time \cite{Suzuki}. Here we establish the required zero exclusion directly for the rotating quantum field. The proof starts from the finite-volume trace.
 
 \lead{Field rotation}
 Let $J>0$ be the nearest-neighbor exchange on the square lattice and $\Gamma>0$ the field magnitude. We use Pauli matrices $X_i,Z_i$, count each bond once, and set $g=\Gamma/J$ and $k=1/g$. In units of $\Gamma$ the Hamiltonian is
@@ -93,7 +93,7 @@ The key property is a positive measure $\rho_k$ on $[0,1]$ such that
 \end{equation}
 The usual Lee--Yang argument needs care because the transverse field also varies. On a torus of $V$ sites at dimensionless inverse temperature $b$, the trace $\mathcal Z=\tr\exp(-b\mathcal H)$ is even separately in $p$ and $q$ by spin rotations. It is entire in $x$ and grows at most as $\exp[C(1+\sqrt{|x|})]$.
 
-Off $[1,\infty)$ choose $\operatorname{Re}p>0$. The identity $p^2+q^2=1$ implies $|\operatorname{Im}q|<\operatorname{Re}p$. Hence $L=pZ+qX$ satisfies $L^\dagger Z+ZL>0$. For a time step $\epsilon>0$, $W=\exp(\epsilon L)$ obeys $W^\dagger ZW>Z$, so $(1,u)W(1,v)^{\mathsf T}\ne0$ for $|u|,|v|<1$. The spatial bond polynomial $1+\ee^{-2\epsilon k}(u+v)+uv$ has the same property. Multiplying these factors with distinct leg variables and contracting equal spin labels preserves nonvanishing by the Asano contraction \cite{Asano}. Letting the remaining variables tend to one and then taking the Trotter limit preserves this property by Hurwitz's theorem, since $\mathcal Z(0)>0$.
+Work first in the $q$ plane cut along $(-\infty,-1]\cup[1,\infty)$, choosing $\operatorname{Re}p>0$. Since $p^2+q^2=1$, $|\operatorname{Im}q|<\operatorname{Re}p$. Thus $L=pZ+qX$ satisfies $L^\dagger Z+ZL>0$. For $\epsilon>0$, $W=\exp(\epsilon L)$ obeys $W^\dagger ZW>Z$, so $(1,u)W(1,v)^{\mathsf T}\ne0$ if $|u|,|v|<1$. The spatial bond polynomial $1+\ee^{-2\epsilon k}(u+v)+uv$ has the same property. Asano contraction \cite{Asano} identifies the spin labels on each Trotter vertex. Hurwitz's theorem applies first as the remaining variables approach one and again in the Trotter limit (Supplemental Material, Sec.~S2). Evenness in $q$ then gives nonvanishing off $[1,\infty)$ in $x$.
 
 Positivity at $x=1$ then implies that all zeros $x_j$ lie on $(1,\infty)$. Hadamard factorization gives \eref{moment} for the free energy $-(bV)^{-1}\log\mathcal Z$, with masses $\lambda_j/(bV)$ at $\lambda_j=1/x_j$. For $0<x<1$, its derivative is nonnegative and at most $1/(2p)$, since the transverse magnetization is nonnegative and the longitudinal one is bounded by unity. This bounds the measure mass uniformly. Compactness and uniqueness of the limiting energy on the real interval pass the representation first to zero temperature and then to infinite volume. The coefficients stabilize by \eref{walk}. For the partial sum $e_N$ the geometric remainder of the derivative gives
 \begin{equation}
@@ -151,7 +151,7 @@ In the disordered phase $k<\kc$, sharpness of the transition implies a finite lo
  k_N=\min\{k>0:4Y_N(k)=N^{1/4}\}.}
  \label{critical}
 \end{equation}
-Indeed $Y_N(0)=0$ and $Y_N(\infty)=N\binom{2N}{N}/4^N$ by \eref{walk}. A positive root exists at every order. No root can persist below $\kc-\epsilon$ for any $\epsilon>0$, whereas each fixed $k>\kc$ eventually exceeds the threshold. The power $1/4$ may be replaced by any exponent between zero and $1/2$. The convergence can be slow. For example, the ninth-order threshold equation has a root at $g\simeq7.415$. Accurate estimates at low order require a different use of the coefficients.
+Indeed $Y_N(0)=0$ and $Y_N(\infty)=N\binom{2N}{N}/4^N\ge\sqrt N/2$ by \eref{walk} and the central binomial bound. Thus a positive root exists at every order. For any $0<\epsilon<\kc$, the uniform bound excludes all roots below $\kc-\epsilon$ for large $N$, while $4Y_N(\kc+\epsilon)>N^{1/4}$. Continuity suffices to locate the smallest root between these points. Any threshold power strictly between zero and $1/2$ works. This argument supplies no rate. The ninth-order equation has a root at $g\simeq7.415$. We use physical response series for the finite-order estimates below.
 
 \lead{Extracting physical series}
 Rotate the spin axes to align the field in \eref{H} with the quantization axis. The exchange on a bond becomes $-k(pZ_i+qX_i)(pZ_j+qX_j)$ up to a choice of transverse axis. At order $k^j$ the energy is homogeneous of degree $2j$ in $p,q$ and even in each. Hence $P_j(x)=[k^j]e(k,x)$ is a polynomial of degree at most $j$, proving the small-$k$ behavior of $c_n$.
@@ -175,16 +175,16 @@ We used linked-cluster recursions and rational interpolation to obtain $c_n(k)$ 
  \Delta &=2-4k-2k^2-3k^3+\cdots .
  \label{high}
 \end{align}
-An independent expansion on rectangles verifies \eref{response} through $k^8$. The high-field series agree with Ref.~\cite{He} at the orders compared. In the ordered phase we computed the spontaneous magnetization $M_+(g)=m_*(1/g)$ through $g^{24}$ as a series in $g^2$.
+Open rectangles independently verify \eref{response} through $k^8$. The high-field coefficients agree with Ref.~\cite{He} at the orders compared. For the ordered phase we computed $M_+(g)=m_*(1/g)$ through $g^{24}$. Section S9 justifies the local expansions and the zero-field derivative in the ordered state.
 
 \lead{Locating the singularity}
-As $k$ increases towards $\kc$, $\chi$ diverges as $(\kc-k)^{-\gamma}$ and $\Delta$ closes as $(\kc-k)^{z\nu}$ under the scaling hypothesis. Either $w=1-1/\chi$ or $w=1-\Delta/2$ therefore maps the singularity to $w=1$. Revert each series to obtain $k=K(w)$. Assume the physical branch extends to the endpoint with $K(w)=\kc-A(1-w)^b+\cdots$ and differentiable corrections. The exponent is $1/\gamma$ or $1/(z\nu)$, respectively. To cancel the leading term before extrapolation we form
+Assume $\chi\propto(\kc-k)^{-\gamma}$ and $\Delta\propto(\kc-k)^{z\nu}$ asymptotically from below. Set $w=1-1/\chi$ or $1-\Delta/2$ and revert to $k=K(w)$. We assume that the inverse branch reaches $w=1$ and that, for $t=1-w$, $K=\kc-At^b+r(t)$ with $r^{(j)}=o(t^{b-j})$ for $j=0,1,2$. Here $b=1/\gamma$ or $1/(z\nu)$, respectively. Define
 \begin{equation}
  B(w)=1-(1-w)\frac{K''}{K'},\qquad
  \mathcal K(w)=K+\frac{(1-w)K'}{B(w)} .
  \label{invert}
 \end{equation}
-Since $B(1^-)=b$, the leading power cancels without specifying its exponent. For a pure power $\mathcal K$ is identically $\kc$. Given $N$ orders in $k$, we construct $[L/M]$ \pade{} approximants to $\mathcal K$ with $L+M=N-2$ and $|L-M|\le2$. We exclude denominators with zeros on $(0,1]$ using a Sturm sequence and take the median of the reciprocals at $w=1$.
+These derivative conditions give $B(1^-)=b$ and $\mathcal K=\kc+o(t^b)$. A pure power gives $\mathcal K=\kc$ identically. For $N$ input orders we fit $[L/M]$ \pade{} approximants to $\mathcal K$ with $L+M=N-2$ and $|L-M|\le2$. We exclude denominators with zeros on $(0,1]$ by a Sturm test and take the median of the reciprocals at one. The zero exclusion for the energy does not prove convergence of these fits.
 
 \begin{figure}[!t]
 \centering
@@ -211,7 +211,7 @@ Since $B(1^-)=b$, the leading power cancels without specifying its exponent. For
 \label{fig:critical}
 \end{figure}
 
-At $N=16$ the $[7/7]$ and $[8/6]$ susceptibility estimates give $3.044315$ and $3.044352$. The $[6/8]$ approximant has a pole on the path. The median is $3.044333$, compared with $3.043898$ from the gap. Changing the coordinates to $1-\chi^{-2}$ and $1-(\Delta/2)^2$ gives $3.04270$ and $3.04451$, respectively. Thus the agreement of the first estimate with quantum Monte Carlo, $3.044330(6)$ \cite{Huang}, exceeds the accuracy justified by the series (Fig.~\ref{fig:critical}).
+At $N=16$ the $[7/7]$ and $[8/6]$ susceptibility estimates give $3.044315$ and $3.044352$. The $[6/8]$ denominator vanishes on the path. The median $g_\chi=3.044333$ differs from the gap estimate $g_\Delta=3.043898$ by $0.000435$. Changing coordinates to $1-\chi^{-2}$ and $1-(\Delta/2)^2$ gives $3.04270$ and $3.04451$. These shifts exceed the difference between $g_\chi$ and the quantum Monte Carlo result $3.044330(6)$ \cite{Huang} (Fig.~\ref{fig:critical}).
 
 For a separate estimate we apply the modified-ratio method \cite{Butera,Li} to $\chi$, extrapolating the inverse-field sequence at orders 14 and 16 linearly in $(N+1)^{-1.504}$. Its reciprocal gives $g_\star=3.044178$, used below to evaluate exponents. From the ordered side, the $[6/5]$ and $[5/6]$ approximants to $\partial_{g^2}\log M_+$ give $3.04527$ and $3.04188$. Together the series support $\gc\simeq3.044$.
 
@@ -242,35 +242,35 @@ Adding ferromagnetic bonds increases longitudinal correlations and decreases $X$
 \end{equation}
 
 \begin{table}[t]
-\caption{Exponent estimates and three-dimensional Ising benchmarks. The Monte Carlo (MC) \cite{Hasenbusch} and bootstrap \cite{Chang} columns use scaling relations and $z=1$. The series column lists finite-order estimates, with especially strong truncation dependence for $\alpha$.}
+\caption{Finite-order estimates at $g_\star$. Direct and mapped fits use $u$ and $1-\sqrt{1-u}$, respectively. The single $\eta$ entry uses the field-independent ratio \eref{ratio}. The benchmark columns use $z=1$ and scaling relations \cite{Hasenbusch,Chang}.}
 \label{tab:exp}
 \begin{ruledtabular}
-\setlength{\tabcolsep}{2.4pt}
-\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}clrrr@{}}
-Exponent & Input & Series & 3D MC & Bootstrap\\
+\setlength{\tabcolsep}{1.6pt}
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lrrrr@{}}
+Exponent & Direct & Mapped & 3D MC & Bootstrap\\
 \hline
-$\beta$ & $M_+$ & $0.3261$ & $0.32642$ & $0.32642$\\
-$\gamma$ & $\chi$ & $1.2412$ & $1.23710$ & $1.23708$\\
-$z\nu$ & $\Delta$ & $0.6313$ & $0.62998$ & $0.62997$\\
-$\eta$ & $\chi$ vs.\ $\Delta$ & $0.0370$ & $0.03628$ & $0.03630$\\
-$1/\delta$ & $e(k,x)$ & $0.204$ & $0.20877$ & $0.20878$\\
-$\alpha$ & $\chi_{2m}$ & $0.107$ & $0.11006$ & $0.11009$\\
+$\beta$ & $0.320$ & $0.326$ & $0.32642$ & $0.32642$\\
+$\gamma$ & $1.244$ & $1.241$ & $1.23710$ & $1.23708$\\
+$z\nu$ & $0.636$ & $0.631$ & $0.62998$ & $0.62997$\\
+$\eta$ & \multicolumn{2}{c}{$0.037$} & $0.03628$ & $0.03630$\\
+$1/\delta$ ($r=2$) & $0.165$ & $0.204$ & $0.20877$ & $0.20878$\\
+$1/\delta$ ($r=3$) & $0.177$ & $0.203$ & $0.20877$ & $0.20878$\\
 \end{tabular*}
 \end{ruledtabular}
 \end{table}
 
 \lead{Critical exponents}
-For an observable $f\sim(1-u)^s$, we extrapolate $(1-u)\partial_u\log f$ to $u=1$, where its limit is $-s$. We take $u=k g_\star$ for $\chi$ and $\Delta$, and $u=g^2/g_\star^2$ for $M_+\sim(1-u)^\beta$. To allow a leading square-root correction we reexpand the logarithmic derivative combination in $v=1-\sqrt{1-u}$. For these three observables Table~\ref{tab:exp} reports medians over near-diagonal \pade{} approximants at the last three truncation orders, excluding poles on $(0,1]$. Without the change of variable, $(\beta,\gamma,z\nu)$ shifts from $(0.3261,1.2412,0.6313)$ to $(0.3196,1.2442,0.6357)$.
+For $f(u)=(1-u)^s A(u)$ assume $(1-u)A'/A\to0$. Then $(1-u)\partial_u\log f\to-s$. We use $u=k g_\star$ for $\chi$ and $\Delta$, and $u=g^2/g_\star^2$ for $M_+$. Table~\ref{tab:exp} compares fits in $u$ and in $v=1-\sqrt{1-u}$, which can absorb a square-root correction. For these fits we pool pole-free near-diagonal \pade{} values over the last three orders. Changing the input field from $g_\Delta$ to $g_\chi$ shifts the mapped $z\nu$ from $0.640$ to $0.630$ (Sec.~S6).
 
-Eliminating $k$ between $\chi$ and $\Delta$ removes the need to specify $\gc$. With $w=1-\Delta/2$ this gives
+The ratio of the two logarithmic derivatives avoids specifying $\gc$. Assuming $(\kc-k)\partial_k\log\chi\to\gamma$ and $(\kc-k)\partial_k\log\Delta\to-z\nu$, we have, for $w=1-\Delta/2$,
 \begin{equation}
  \lim_{w\to1^-}(1-w)\frac{\dd}{\dd w}\log\chi(K(w))
  =\frac{\gamma}{z\nu}.
  \label{ratio}
 \end{equation}
-The near-diagonal \pade{} medians with input orders 14, 15, and 16 are $1.96268$, $1.96328$, and $1.96297$. For $z=1$ we obtain $\nu\simeq0.6313$ from the gap and $\eta\simeq0.0370$ from \eref{ratio} using $\gamma/\nu=2-\eta$. On the chain the latter procedure yields $\gamma/(z\nu)=1.74993$ compared with the exact $7/4$ \cite{Pfeuty,Suzuki}.
+The near-diagonal \pade{} medians at orders 14, 15, and 16 are $1.96268$, $1.96328$, and $1.96297$. With $z=1$ and $\gamma/\nu=2-\eta$, the last value gives $\eta\simeq0.037$. On the chain we find $1.74993$ compared with the exact $7/4$ \cite{Pfeuty,Suzuki}.
 
-For comparison, three-dimensional Monte Carlo gives $\nu=0.62998(5)$ and $\eta=0.036284(40)$ \cite{Hasenbusch}. We convert bootstrap dimensions \cite{Chang} using $\nu^{-1}=3-\Delta_\epsilon$ and $\eta=2\Delta_\sigma-1$. Both benchmark columns use $\beta=\nu(1+\eta)/2$, $\gamma=\nu(2-\eta)$, $\delta=(5-\eta)/(1+\eta)$, and $\alpha=2-3\nu$.
+For comparison, three-dimensional Monte Carlo gives $\nu=0.62998(5)$ and $\eta=0.036284(40)$ \cite{Hasenbusch}. We convert bootstrap dimensions \cite{Chang} using $\nu^{-1}=3-\Delta_\epsilon$ and $\eta=2\Delta_\sigma-1$. Both benchmark columns use $\beta=\nu(1+\eta)/2$, $\gamma=\nu(2-\eta)$ and $\delta=(5-\eta)/(1+\eta)$.
 
 \lead{Critical isotherm}
 At $k=\kc$ suppose the magnetization in a small longitudinal field satisfies $m(h)\sim D h^{1/\delta}$ with $\delta>1$. Integrating in $h$ and using the subleading $O(p^2)$ change in transverse field gives
@@ -292,22 +292,22 @@ To extract this small power from a short series, write $e^{(r)}=\partial_x^r e$.
  \frac1\delta=2r-1-2\lim_{x\to1^-}(1-x)\frac{e^{(r+1)}}{e^{(r)}}.
  \label{field}
 \end{equation}
-With $k=1/g_\star$ and twelve rotation coefficients, the square-root transformation and \pade{} analysis give $1/\delta\simeq0.2040$ and $0.2032$ for $r=2$ and 3, respectively, or $\delta\simeq4.9$. A fixed detuning from $\kc$ eventually changes the asymptotic behavior.
+Twelve coefficients at $1/g_\star$ give effective inverse exponents $0.204$ and $0.203$ for $r=2,3$ after the square-root map, compared with $0.165$ and $0.177$ directly. Equation~(\ref{field}) requires the true $\kc$. At fixed detuning its right side tends to zero in the ordered phase by \eref{cusp}, or to $2r-1$ at an analytic endpoint with $e^{(r)}(1)\ne0$.
 
 \lead{Energy singularity}
-The exponent $\alpha$ governing the singular ground-state energy $e_{\rm sing}\propto|k-\kc|^{2-\alpha}$ is less well resolved. Define $\chi_{2m}=-\partial_h^{2m}e_{\rm phys}|_{h=0}$ on the disordered side. If one singularity dominates, scaling gives the equal-order coefficient ratio \cite{Li}
+For an exploratory estimate of $\alpha$, defined by $e_{\rm sing}\propto|k-\kc|^{2-\alpha}$, write $\chi_{2m}=-\partial_h^{2m}e_{\rm phys}|_{h=0}$ on the disordered side. If the critical singularity controls both coefficient asymptotics, scaling gives \cite{Li}
 \begin{equation}
  \frac{[k^j]\chi_{2m}}{[k^j](\chi_2^m)}
  \ \propto\ j^{(m-1)(2-\alpha)} .
  \label{nonlinear}
 \end{equation}
-To construct $P_j$ through $j=14$ we combine the terms through $x^{11}$ with the energy and the second and fourth field derivatives at $h=0$ in \eref{phys}. We analyze the generating functions of \eref{nonlinear} for $4\le m\le11$ by first-order differential approximants, using the variable change of Ref.~\cite{Li}, Sec.~8.3, with correction exponent $0.52$. The median $\alpha$ varies from $-0.020$ to $0.166$ to $0.107$ at orders 12--14. Only five of the eight values of $m$ retain admissible fits at order 14. For comparison, hyperscaling with our gap estimate gives $\alpha\simeq0.106$ for $z=1$, and the order-34 classical analysis of Ref.~\cite{Li} gives $0.11015$. The quantum nonlinear series is too short for a precision comparison.
+We complete $P_j$ through $j=14$ from the terms through $x^{11}$ and the energy, second and fourth derivatives at zero field. Differential approximants for $4\le m\le11$ with correction exponent $0.52$ give medians $-0.020$, $0.166$, and $0.107$ at orders 12--14. At the last order only five $m$ values contribute, with medians ranging from $-0.931$ to $0.196$ (Sec.~S6). This spread precludes a precise determination of $\alpha$.
 
 \lead{Conclusion}
-A fixed-magnitude rotation yields convergent energies and recovers the order parameter from rational coefficients. The exact limiting formula for $\gc$ and the finite-region bounds require no assumed critical power. At the orders accessible here, continuation of the physical response series gives $\gc\simeq3.044$. Using the gap to measure the distance to criticality yields $\gamma/(z\nu)\simeq1.963$ without a prior estimate of $\gc$.
+Field rotation gives convergent energies and recovers magnetic order from the large-order coefficients. The limiting formula for $\gc$ and the finite-region inequalities require no critical power law. Separate continuations of the physical series support $\gc\simeq3.044$ and $\gamma/(z\nu)\simeq1.963$. Their numerical precision is limited by the short series and the choice of continuation.
 
 \lead{Data availability}
-The Supplemental Material describes the recursions, continuation rules, and finite-region proofs. The source includes the input series. Code and numerical tables accompany the manuscript.
+The accompanying code, input series and reference tables reproduce the plots, fits and finite-region tests.
 
 % References are supplied in full below. Suppress REVTeX's additional
 % BibTeX lookup for footnotes when using an inline bibliography.
@@ -353,6 +353,8 @@ H. Duminil-Copin and V. Tassion,
 J. E. Bj\"ornberg, \linkdoi{10.1007/s00220-013-1772-4}{Commun. Math. Phys. \textbf{323}, 329 (2013)}.
 \bibitem{Pfeuty}
 P. Pfeuty, \linkdoi{10.1016/0003-4916(70)90270-8}{Ann. Phys. (N.Y.) \textbf{57}, 79 (1970)}.
+\bibitem{Datta}
+N. Datta and T. Kennedy, \href{https://arxiv.org/abs/cond-mat/0104199}{J. Stat. Phys. \textbf{108}, 373 (2002)}.
 \end{thebibliography}
 
 % Supplemental Material is part of this single, self-contained document.
@@ -404,7 +406,7 @@ Indeed, a walk in \eref{walk} contributing this pole reaches size at least $s_t$
 \textit{Independent check.} On each connected set $T$ of at most eight sites, allow flips only in $T$, retain all bonds to fixed up spins outside $T$, and subtract the all-up diagonal energy. Compute the shift in intermediate normalization, then subtract the weights of all proper connected subsets with their embedding counts. The residual starts at $x^{|T|}$ because each site must flip twice. Summing one representative per translation, including distinct orientations, and adding $a_n$ recovers $c_n(1/3)$ for all eight orders.
 
 \smhead{2}{Moment representation and a finite-system test}
-For $|v|<1$, the vector $W(1,v)^{\mathsf T}$ in the Letter has positive $Z$ form, so its first component dominates the second in modulus. This proves the one-site disk property. For a two-leg polynomial $a+bu+cv+duv$ nonzero in the open bidisk, setting $u=v$ shows $|d|\le |a|$ by the product of roots. Replacing the polynomial by $a+dw$ therefore retains nonvanishing for $|w|<1$. Repetition identifies the equal spin labels of each Trotter vertex. The real-axis derivative bound then gives a uniform mass bound for the measures in \eref{moment}. Any weak limit integrates to the same energy difference for $0<x<1$, fixing all moments uniquely.
+Writing $a=\operatorname{Re}p>0$, $c=\operatorname{Re}q$ and $d=\operatorname{Im}q$ gives $a^2-d^2=a^2/(a^2+c^2)$. Integrating the derivative of $\ee^{tL^\dagger} Z\ee^{tL}$ yields $W^\dagger ZW>Z$. For $|v|<1$ the first component of $W(1,v)^{\mathsf T}$ therefore dominates the second in modulus. For any multiaffine polynomial $A+Bu+Cv+Duv$ nonzero in the open bidisk, setting $u=v$ gives $|D|\le |A|$ from the product of the roots. Replacing it by $A+Dw$ preserves nonvanishing for $|w|<1$. This contraction imposes equality of the two labels. After all contractions the remaining variables tend radially to unity. Both this finite polynomial limit and the subsequent matrix Trotter limit are locally uniform in the cut $q$ plane. The positive traces at $q=0$ exclude the identically zero alternative in both applications of Hurwitz. The mass bound passes to weak limits. Integrating the bounded kernel up to any $x<1$ recovers the unique energy difference, fixing all moments.
 
 To see how the order parameter enters, put $h=1-x$ and $L(h)=e(k,1)-e(k,1-h)$. By \eref{cusp}, $L(h)\sim m_*\sqrt h$ for $m_*>0$. Secant slopes on $[(1-\epsilon)h,h]$ and $[h,(1+\epsilon)h]$ bracket $L'(h)$ by concavity. Sending $h$ and then $\epsilon$ to zero gives $\sqrt h\,L'(h)\to m_*/2$. Karamata's theorem yields $Y_N\sim m_*\sqrt{N/\pi}$. Since $nc_n$ decreases, the same secant argument on partial sums gives $nc_n\sim m_*/(2\sqrt{\pi n})$. For $m_*=0$ the upper slopes alone give the corresponding little-$o$ estimates. The threshold in \eref{critical} therefore separates a uniformly bounded sequence below $\kc-\epsilon$ from one of order $\sqrt N$ above $\kc+\epsilon$, without any monotonicity assumption on individual $c_n$ as functions of $k$.
 
@@ -421,12 +423,12 @@ For the high-field calculation interchange $X$ and $Z$, so $H=-\sum_i Z_i-k\sum_
 \end{align}
 For $S\ne\varnothing$ set $2|S|[C]_S=[k\sum_{\langle ij\rangle} F_{ij}+h\sum_i F_i]_S$, with $F_i$ the polynomial in \eref{sm:flip}. The vacuum projection gives the energy and $-(2m)![h^{2m}]e_{\rm phys}$ gives $\chi_{2m}$. At $h=0$ write the odd state as $\ee^C P|0\rangle$ with $P$ translation invariant and the coefficient of each singleton fixed at one. The linear term under $C\mapsto C+\epsilon P$ is the commutator $[\ee^{-C}H\ee^C,P]|0\rangle=\Delta P|0\rangle$. The singleton projection fixes the correction to $\Delta$ at each order. Subtracting the unperturbed gap $2$ leaves the divisor $2(|S|-1)$ for all larger odd sets. These are the two modes of \texttt{ising\_highfield.cpp}.
 
-In the ordered phase use $J=1$, add $-h\sum_i Z_i$ to select the plus phase and expand in $g$. In \eref{sm:crec} replace the divisor by $2h|S|+2|\partial S|$, omit the $1-p$ term, and set $k=1$, $q=g$ on the right. The energy is $-2-h-g[C]_{\{0\}}$. Every nonempty finite set has a boundary, so the coefficientwise derivative at $h=0^+$ is regular and gives $-M_+$. The calculation retains $g^{24}$.
+In the ordered expansion take $J=1$, add $-h\sum_i Z_i$ and expand in $g$. In \eref{sm:crec} replace the divisor by $2h|S|+2|\partial S|$, omit $1-p$ and set $k=1$, $q=g$ on the right. The energy is $-2-h-g[C]_{\{0\}}$. For each fixed order the contributing nonempty local sets have a boundary. Section S9 supplies the uniform estimate that allows the field derivative after the volume limit. The calculation of $M_+$ retains $g^{24}$.
 
 To verify \eref{response} independently, \texttt{ising\_cn.py} expands the rotated exchange on open rectangles at $x=y^2/(1+y^2)$ for integers $0\le y\le8$. For total energies of $a\times b$ rectangles use weights $(-1)^d\binom{3}{d}$ with $d=10-a-b\in\{0,1,2,3\}$, keeping both orientations. A contribution spanning $i\times j$ fits with multiplicity $(a-i+1)(b-j+1)$. Summing by excess perimeter and taking the third difference leaves multiplicity one, since $(1-z)^{-4}(1-z)^3=(1-z)^{-1}$. At eighth order $i+j\le10$. Polynomial interpolation then fixes $P_j$ through $j=8$.
 
 \smhead{4}{Reversion and the modified ratios}
-For $w(k)=w_1 k+\cdots$, initialize $K_1=1/w_1$ and compute $K_j=-[w^j]w(K_{<j}(w))/w_1$ for $j\ge2$. To approximate a series $f$ by $P/Q$, impose $Q(0)=1$ and $Qf-P=O(w^{L+M+1})$. In \eref{invert}, taking two derivatives costs two orders. For \eref{ratio} one order is lost. The routine \texttt{inverse\_analysis} in \texttt{ising.py} uses rational arithmetic for these steps and for the Sturm test, reporting excluded fits alongside the medians.
+For $w(k)=w_1 k+\cdots$, set $K_1=1/w_1$ and $K_j=-[w^j]w(K_{<j}(w))/w_1$ at $j\ge2$. As an independent check, the chain rule reduces \eref{invert} to $F(K(w))$ with $F=k+(\log f)'/(\log f)''$, where $w=1-(f/f_0)^a$ and these primes act on $k$. For \eref{ratio} use $F=-(\log\chi)'/(\log\Delta)'$. Lagrange inversion gives $[w^n]F(K)=[k^{n-1}]F'(k)(k/w(k))^n/n$ for $n\ge1$. Both constructions agree coefficient by coefficient. A $[L/M]$ fit imposes $Q(0)=1$ and $Qf-P=O(w^{L+M+1})$. Equation~(\ref{invert}) costs two orders and \eref{ratio} costs one. The routine \texttt{inverse\_analysis} uses fractions and a Sturm test.
 
 For $b_n=[k^n]\chi$ put $\ell_n=1/\log(b_{n-2}^2/(b_nb_{n-4}))$ and $s_n=(\ell_n+\ell_{n-1})/2$. The modified ratios and their two-order extrapolation are
 \begin{equation}
@@ -439,27 +441,69 @@ For $b_n=[k^n]\chi$ put $\ell_n=1/\log(b_{n-2}^2/(b_nb_{n-4}))$ and $s_n=(\ell_n
 The value $g_\star=\widehat g_{16}$ fixes $k=0.32849591660423357$ for the twelve-term rotation series. The quantum Monte Carlo field is used only to shift the ordinate of Fig.~\ref{fig:critical}. For the separate ninth-order test, exact substitution at $k=1348622/10^7$ and $1348623/10^7$ gives opposite signs of $(4Y_9)^2-3$. This brackets a root without relying on uniqueness.
 
 \smhead{5}{Logarithmic derivatives}
-Form $(1-u)\partial_u\log f$ before substituting $u=2v-v^2$. At each of the last three available truncations, use all $[L/M]$ entries with $|L-M|\le2$ and $L+M$ equal to the retained degree. Pool the pole-free values at $v=1$ and take the median. For the critical isotherm $f=\partial_x^r e$, use $u=x$. From \eref{sing}, the first derivative varies as $(1-x)^{\sigma-1}$. The nonnegative coefficients make successive derivatives monotone, so the monotone density theorem gives $(1-x)e^{(r+1)}/e^{(r)}\to r-\sigma$. This proves \eref{field} under the isotherm hypothesis.
+Form $(1-u)\partial_u\log f$ before substituting $u=2v-v^2$. At each of the last three truncations keep all $[L/M]$ with $|L-M|\le2$ and $L+M$ equal to the available degree. Take the median of all pole-free endpoint values. For the isotherm use $u=x$, $f=\partial_x^r e$. At $\kc$, \eref{sing} and concavity of the energy difference in $1-x$ give $e'\sim(D/2)(1-x)^{\sigma-1}$. By positivity each higher derivative is monotone. Repeated use of the monotone density theorem gives $(1-x)e^{(r+1)}/e^{(r)}\to r-\sigma$, proving \eref{field} under the isotherm hypothesis.
 
 For the comparison columns in Table~\ref{tab:exp}, we use the Monte Carlo data quoted in the Letter and the bootstrap dimensions $\Delta_\sigma=0.518148806$, $\Delta_\epsilon=1.41262528$ \cite{Chang}. For example, the rounded bootstrap column follows by first computing $\eta=2\Delta_\sigma-1$ and $\nu=(3-\Delta_\epsilon)^{-1}$, then applying the scaling identities at $z=1$. These inputs are applied only after the series analysis.
 
 \clearpage
-\smtop{Nonlinear response and finite-region inequalities}
-\smhead{6}{The exploratory estimate of the energy exponent}
+\smtop{Sensitivity of the finite-order estimates}
+\smhead{6}{Changing the input field and the continuation variable}
+We use three estimates obtained from the series alone. The gap and susceptibility give $g_\Delta$ and $g_\chi$ by \eref{invert}, and the modified ratio gives $g_\star$ by \eref{sm:ratio}. For each field $g_0$ we use $u=k g_0$ for the susceptibility and gap, $u=g^2/g_0^2$ for the magnetization, and a separate twelve-term rotation series at $k=1/g_0$ for the isotherm. We round the three values of $k$ to 17 decimal places before generating the latter series. All three agree with the exact rational functions through order eight to within $10^{-13}$. The Sturm test for these fits treats the stored decimals as given.
+
+\par\medskip\noindent\textbf{TABLE S1.} Estimates at three input fields. The first three exponents use the square-root map. For the effective inverse isotherm exponent both coordinates are shown. The extra digits resolve changes in the analysis protocol.
+\begin{center}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular*}{0.98\textwidth}{@{\extracolsep{\fill}}crrrrrrrr@{}}
+\hline\hline
+ & & \multicolumn{3}{c}{Mapped} & \multicolumn{2}{c}{$1/\delta$ at $r=2$} & \multicolumn{2}{c}{$1/\delta$ at $r=3$}\\
+\cline{3-5}\cline{6-7}\cline{8-9}
+Source & $g_0$ & $\beta$ & $\gamma$ & $z\nu$ & Direct & Mapped & Direct & Mapped\\
+\hline
+$g_\Delta$ & $3.0438979$ & $0.32484$ & $1.24465$ & $0.64047$ & $0.16491$ & $0.20374$ & $0.17648$ & $0.20295$\\
+$g_\star$ & $3.0441779$ & $0.32606$ & $1.24124$ & $0.63127$ & $0.16503$ & $0.20399$ & $0.17661$ & $0.20320$\\
+$g_\chi$ & $3.0443331$ & $0.32670$ & $1.23797$ & $0.62956$ & $0.16509$ & $0.20414$ & $0.17668$ & $0.20333$\\
+\hline\hline
+\end{tabular*}
+\end{center}
+For $r=2$ the mapped estimate changes by about $0.0004$ between the extreme fields, whereas changing coordinates at $g_\star$ moves it by $0.039$. For $z\nu$ the field dependence is larger than the coordinate dependence at $g_\star$. The number of admissible fits also varies. For example, the mapped gap estimate pools five, six, and seven pole-free values in the three rows. The file \texttt{field\_sensitivity.csv} records the counts for each observable.
+
+\par\medskip\noindent\textit{Nonlinear response.}
 For $P_j(x)=\sum_s p_{js}x^s$, \eref{phys} gives
 \begin{equation}
  [k^j]\chi_{2m}=-(2m)!\sum_{s=0}^j p_{js}\binom{(1-j)/2-s}{m}.
 \end{equation}
-At $j=14$ only $p_{j,12},p_{j,13},p_{j,14}$ are missing from the expansion through $x^{11}$. The energy and the responses at $m=1,2$ fix them by a nonsingular three-point polynomial system. The independently computed sixth derivative checks the reconstruction through $j=12$. Under scaling $e_{\rm sing}\sim \tau^{2-\alpha}F(h/\tau^{\Delta_h})$ with $\tau=1-k/\kc$ and field crossover exponent $\Delta_h$, the powers of $\tau$ for $\chi_{2m}$ and $\chi_2^m$ differ by $(1-m)(2-\alpha)$. If this singularity controls both coefficient sequences, the common exponential cancels in \eref{nonlinear}.
+At $j=14$ only $p_{j,12},p_{j,13},p_{j,14}$ are missing from the rotation expansion. The energy and the responses at $m=1,2$ determine them since the three binomial polynomials have degrees $0,1,2$ in $s$. A sixth derivative checks the reconstruction through $j=12$. With $\tau=1-k/\kc$, write $e_{\rm sing}\sim\tau^{2-\alpha}F(h/\tau^{\Delta_h})$. The powers in $\chi_{2m}$ and $\chi_2^m$ differ by $(1-m)(2-\alpha)$. To infer \eref{nonlinear} we assume nonzero leading amplitudes and an isolated dominant algebraic singularity in a complex domain allowing transfer to coefficients. A competing singularity at the same radius can spoil this cancellation.
 
 For each $4\le m\le11$, let $Q_m$ generate the quotients in \eref{nonlinear}, normalized to constant term one. Put $t=(1-u)^{1/\rho}$, $\rho=0.52$, and $f(u)=Q_m((1-t)/(1+a t))$ for $a=0,1/2,1$. The routine \texttt{nonlinear\_fits} in \texttt{ising.py} fits
 \begin{equation}
  A(u)u(1-u)f'(u)+B(u)f(u)=D(u)+O(u^{N+1}),\qquad A(0)=1 .
 \end{equation}
-For $d=\deg D\in\{3,5,7\}$ choose positive degrees of $A,B$ differing by at most two and summing to $N-1-d$. Keep $\lambda=-\rho B(1)/A(1)>0$ if every root of $A$ is at least $0.03$ from $[0,1]$. The extra unit in $\lambda=1+(m-1)(2-\alpha)$ comes from summing the power-law coefficients. Take medians of $2-(\lambda-1)/(m-1)$ first over fits, then over $a$, then over $m$, skipping empty groups. The spread with $N$ in the Letter is the reason for quoting this estimate separately.
+Choose $d=\deg D$ from $3,5,7$ and positive degrees of $A,B$ differing by at most two and summing to $N-1-d$. Keep $\lambda=-\rho B(1)/A(1)>0$ if every root of $A$ lies at least $0.03$ from $[0,1]$. Summing a power-law sequence adds one to its exponent, hence $\lambda=1+(m-1)(2-\alpha)$. Take medians of $2-(\lambda-1)/(m-1)$ over fits, then over $a$, then over $m$, skipping empty groups.
+
+\par\medskip\noindent\textbf{TABLE S2.} Exploratory estimates of $\alpha$ at $\rho=0.52$. The last two columns are extrema of the surviving group medians. The range measures sensitivity to $m$ and has no statistical interpretation.
+\begin{center}
+\begin{tabular*}{0.91\textwidth}{@{\extracolsep{\fill}}rrrrrr@{}}
+\hline\hline
+Order & Fits & Groups & Median & Minimum & Maximum\\
+\hline
+$12$ & $106$ & $8$ & $-0.01967$ & $-0.16497$ & $0.16173$\\
+$13$ & $42$ & $4$ & $0.16578$ & $0.08365$ & $0.81986$\\
+$14$ & $60$ & $5$ & $0.10740$ & $-0.93063$ & $0.19551$\\
+\hline\hline
+\end{tabular*}
+\end{center}
+At order 14 the groups $m=4,5,6,7,8$ retain $21,19,15,3,2$ fits. The lowest median comes from $m=8$, where both fits use a single coordinate. We retain that group under the stated rule. The archived \texttt{alpha\_by\_m.csv} includes empty groups. Hyperscaling at $z=1$ gives $2-3\nu\simeq0.106$ from the mapped gap at $g_\star$ and about $0.110$ from either benchmark. The agreement of the last median with these values is sensitive to the fitting prescription.
+
+\clearpage
+\smtop{Finite-region inequalities at zero temperature}
 
 \smhead{7}{The disordered side}
-Take the Trotter region to be $S$ times the whole time circle. In the Simon--Lieb inequality only spatial edges cross its boundary. Their weights $\tanh(\epsilon J)$ become $\epsilon$ for $J=1$ in the time integral. A positive longitudinal field adds a source term that vanishes when removed, since the fixed free cluster has a nonzero gap. Taking the infinite-volume and zero-temperature limits before removing the field gives $m_*\le\Phi_S m_*$.
+On a periodic box with $M_\tau$ time slices of width $\epsilon=\beta/M_\tau$, couple every space-time vertex to a single auxiliary spin with interaction $\epsilon h$. The enlarged classical graph is at zero field. Conditioning the auxiliary spin to be positive gives the original field $h$, so its correlation with a vertex is the magnetization $m$. Apply the finite-graph two-point inequality of Ref.~\cite{DCT} with the auxiliary spin outside $S$ times the entire time circle. Write $C^0_{0i}(\ell)$ for the zero-field correlation in that free region. Translation invariance of the full graph gives
+\begin{equation}
+ m\le \tanh(\epsilon J)\,m\sum_{i\in S,\ell}b_i C^0_{0i}(\ell)
+   +\tanh(\epsilon h)\sum_{i\in S,\ell} C^0_{0i}(\ell) .
+\end{equation}
+Only spatial boundary edges enter the first sum. Each vertex has one edge to the auxiliary spin, which accounts for the second sum without $b_i$. Take the time-continuum limit, then the zero-temperature and spatial limits at positive $h$, and finally $h\downarrow0$. The finite free cluster has a unique even ground state and a nonzero gap, so the second term is $O(h)$ uniformly at large $\beta$. At $J=1$ we obtain $m_*\le\Phi_S m_*$. The two ends of the thermal circle give the two equal ground-to-odd spectral sums in \eref{upper}.
 
 To check $\Phi_S<1$, rotate to $H_S=-\sum X_iX_j-g\sum Z_i$. Let $A=X_0$ and $B=\sum_i b_i X_i$ map even to odd parity. Write $L_e=H_e-E_*I$, $L_o=H_o-E_*I$. With $v,y$ even and $w,z$ odd, take positive vectors, put $D=\operatorname{diag}(y_i/v_i)$ and check
 \begin{equation}
@@ -467,10 +511,19 @@ To check $\Phi_S<1$, rotate to $H_S=-\sum X_iX_j-g\sum Z_i$. Let $A=X_0$ and $B=
  A^{\mathsf T}z+B^{\mathsf T}w-L_e y-DL_ev<v .
  \label{sm:rows}
 \end{equation}
-The Rayleigh quotient gives $E_*\ge E_{0,S}$. Since $L_o$ has nonpositive off-diagonal entries and maps $w>0$ to a positive vector, it is positive definite with entrywise nonnegative inverse. The matrix $T=A^{\mathsf T}L_o^{-1}B+B^{\mathsf T}L_o^{-1}A-\{D,L_e\}$ has nonnegative off-diagonal entries and satisfies $Tv<v$. Scaling rows and columns by $v$ thus gives $\lambda_{\max}(T)<1$. Its ground-state expectation is at least $\Phi_S$, since raising the shift increases the inverse entrywise and $-\{D,L_e\}$ has nonnegative expectation. The program \texttt{ising\_bounds.py} proposes vectors numerically and verifies \eref{sm:rows} after clearing denominators with integer arithmetic. Each parity has 132744 square-symmetry orbits.
+The Rayleigh quotient gives $E_*\ge E_{0,S}$. The off-diagonal entries of $L_o$ are nonpositive. Scaling by $w>0$ gives strict row diagonal dominance, so $L_o$ is positive definite with nonnegative inverse entries. Thus $L_o^{-1}Av<w$ and $L_o^{-1}Bv<z$. The matrix $T=A^{\mathsf T}L_o^{-1}B+B^{\mathsf T}L_o^{-1}A-\{D,L_e\}$ has nonnegative off-diagonal entries and satisfies $Tv<v$. Scaling by $v$ gives $\lambda_{\max}(T)<1$. The even ground vector $u$ can be chosen positive. Increasing the energy shift to $E_*$ increases the inverse entrywise by the resolvent identity, and $-\langle u,\{D,L_e\}u\rangle=2(E_*-E_{0,S})\langle u,Du\rangle\ge0$. Thus $\Phi_S\le\langle u,Tu\rangle<1$. Each parity has 132744 symmetry orbits. The code \texttt{ising\_bounds.py} checks \eref{sm:rows} on per-configuration amplitudes with integer arithmetic, weighting the quadratic form by orbit sizes.
 
 \smhead{8}{The ordered side}
-The same Rayleigh test and $(O-\{D,L_e\})v<\lambda v$ imply $\langle O\rangle<\lambda$ for a diagonal observable $O$. Use the rotated central $Z$ for $X$ and the original basis for minus the sum of the four diagonal-pair correlations among the central neighbors. For the trial state write each spinor as $(1-t^2,2t)/(1+t^2)$. Take $10^6t=226287$ on sublattice A and $181081,234404,302548,383749,472248$ on B for zero through four down neighbors. Average the bond and B-spin terms over the four independent A spins. Flipping an A spin multiplies four B-spin overlaps, averaged over the eight other A spins in those neighborhoods.
+With $Z_{\bf p}=V^{-1/2}\sum_j\ee^{i{\bf p}\cdot j}Z_j$, put $a_n=|\langle n|Z_{\bf p}|0\rangle|^2$, $\Delta_n=E_n-E_0$ for this paragraph. Reflection symmetry and the sum rule give $\sum_{n>0}\Delta_n a_n=2gX$. The static bound \cite{IR} gives $2\sum_{n>0}a_n/\Delta_n\le1/d(\mathbf p)$ for $\mathbf p\ne0$. With $W=(1+\cos p_x)(1+\cos p_y)$ and $M=V^{-1}\sum_i Z_i$,
+\begin{equation}
+ 1+2C_{10}+C_{11}=4\langle M^2\rangle+
+ V^{-1}\sum_{\mathbf p\ne0} W(\mathbf p)S_{ZZ}(\mathbf p).
+\end{equation}
+The majorant $W/\sqrt d$ grows at most as $1/|\mathbf p|$ near zero. Grouping grid points in annuli bounds the omitted disk of radius $\delta$ by $O(\delta)$ uniformly. Thus \eref{lower} gives $\liminf_V\langle M^2\rangle>0$. The normalized state $M|0\rangle/\sqrt{\langle M^2\rangle}$ costs $2gX/(V\langle M^2\rangle)$ in total energy. The equal superposition has magnetization $\sqrt{\langle M^2\rangle}$. Using it at field $h>0$ and then taking $V\to\infty$ followed by $h\downarrow0$ proves order.
+
+The Trotter estimator for $X$ is $\coth(2\epsilon g)-\langle\sigma_{i,\ell}\sigma_{i,\ell+1}\rangle/\sinh(2\epsilon g)$. Ferromagnetic monotonicity gives the claimed decrease. For diagonal $O$, the same Rayleigh test with $(O-\{D,L_e\})v<\lambda v$ gives $\langle O\rangle<\lambda$. Use the central rotated $Z$ for $X$ and, in the original basis, minus the sum over the four diagonal pairs of central neighbors for $C_{11}$.
+
+For the trial state write spinors as $(1-t^2,2t)/(1+t^2)$. Take $10^6t=226287$ on A and $181081,234404,302548,383749,472248$ on B for zero through four down neighbors. Average the bond and B-spin terms over the four independent A spins. Flipping an A spin multiplies four B-spin overlaps, averaged over the eight other A spins in those neighborhoods.
 
 For $I_{ab}=\langle\cos(ap_x+bp_y)/\sqrt{d(\mathbf p)}\rangle_{\rm BZ}$ put $u_n=\binom{4n}{2n}\binom{2n}{n}^2/256^n$. Expanding in $(\cos p_x+\cos p_y)/2$ and counting walks gives
 \begin{equation}
@@ -479,7 +532,44 @@ For $I_{ab}=\langle\cos(ap_x+bp_y)/\sqrt{d(\mathbf p)}\rangle_{\rm BZ}$ put $u_n
 \end{equation}
 The central-binomial bound $\binom{2n}{n}\le4^n/\sqrt{\pi n}$ bounds each integral's tail after $N$ by $(2\pi^3N)^{-1/2}$. At $N=4096$ this gives upper bounds $0.642884$, $0.163839$, and $0.105072$. The same program, \texttt{ising\_bounds.py}, rounds upward and verifies a squared margin greater than $0.00051$ in \eref{lower}.
 
+\clearpage
+\smtop{Uniform control at the two expansion points}
+\smhead{9}{Selecting an ordered state and taking the field derivative}
+Section S3 uses a derivative at $h=0^+$ after the volume limit. We give a local convergence argument, adapting the exponential wave function of the Kirkwood--Thomas method \cite{Datta}. This argument establishes the physical meaning of the expansion coefficients near $g=0$ and $k=0$. It gives no continuation theorem up to the transition.
 
+\textit{Fixed plus boundary.} Pin every exterior neighbor of a finite box $\Lambda$ to $+Z$. Take $J=1$ and include each bond leaving the box once. In the $X$ basis write $\sigma_i=\pm1$ and $\sigma_S=\prod_{i\in S}\sigma_i$. The exchange flips pairs on internal bonds and single spins on boundary bonds. The field $h$ also flips single spins. Label these terms by $B$ with weights $J_B=1,1,h$, respectively, counting repeated sets separately. Put
+\begin{equation}
+ \Psi(\sigma)=\exp\Big(\sum_{S\ne\varnothing}u_S\sigma_S\Big),\qquad
+ G_B=\sum_{S:\,|S\cap B|\ {\rm odd}}u_S\sigma_S,\qquad
+ \mathcal R(y)=\ee^{-2y}-1+2y .
+\end{equation}
+The character variables satisfy $\sigma_i^2=1$. Flipping $B$ multiplies $\Psi$ by $\ee^{-2G_B}$. Equating nonconstant characters in $H\Psi/\Psi$ gives
+\begin{equation}
+ 2\big(|\partial S|+h|S|\big)u_S
+ = g\,{\bf1}_{|S|=1}+\Big[\sum_B J_B\mathcal R(G_B)\Big]_S .
+ \label{sm:major}
+\end{equation}
+Here $\partial S$ includes the exterior bonds. The real solution for small $g$ is a positive wave function. For $h\ge0$ the off-diagonal matrix elements are nonpositive and boundary flips together with pair flips connect the configuration space. Perron--Frobenius thus identifies this solution with the ground state.
+
+\textit{A bound uniform in the box.} Fix an order $N\ge1$ and $0\le h_0\le1$. Up to order $N$ only sets with $|S|\le N$ occur, since products of characters take symmetric differences and every source introduces one site. Put $d_S=|\partial S|+h_0|S|\ge4$ and $\|u\|_*=\sup_i\sum_{S\ni i}d_S|u_S|$. For $|h-h_0|\le1/N$,
+\begin{equation}
+ \big|\,|\partial S|+h|S|\,\big|\ge\tfrac34d_S,\qquad
+ \sum_{B:\,|S\cap B|\ {\rm odd}}|J_B|\le\tfrac54d_S,\qquad
+ \sum_{S:\,|S\cap B|\ {\rm odd}}|u_S|\le\tfrac12\|u\|_* .
+\end{equation}
+In a product of $\ell$ characters whose symmetric difference contains $i$, mark one factor containing $i$. There are at most $\ell$ choices. Sum over $B$ using the second bound for the marked factor and the third for every other factor. Dividing by the left side of \eref{sm:major} gives the coefficientwise majorant $\|[g^n]u\|_*\le[s^n]M(s)$ for $n\le N$, where $M(0)=0$ and
+\begin{equation}
+ M=\tfrac23s+\tfrac23\,\tfrac54\sum_{\ell\ge2}
+ \frac{2^\ell\ell}{\ell!}M(M/2)^{\ell-1}
+ =\tfrac23s+\tfrac53M(\ee^M-1).
+\end{equation}
+At $s=1/8$ the right side maps $[0,1/8]$ into itself since $\ee^{1/8}\le8/7$. Iteration from zero is increasing and fixes each coefficient after finitely many steps. Thus $M(1/8)\le1/8$, independently of the box, $N$ and $h_0$. The constant character gives $e_\Lambda^+=-|\Lambda|^{-1}\sum_B J_B(1+[\mathcal R(G_B)]_{\varnothing})$. Since the number of terms per site is bounded, $|[g^N]e_\Lambda^+|\le C R^{-N}$ on that disk with $R=1/8$ and a fixed $C$. Cauchy's estimate applied to this coefficient gives
+\begin{equation}
+ \big|\partial_h[g^N]e_\Lambda^+(g,h_0)\big|\le C N R^{-N}.
+\end{equation}
+Each multiplication joins its factors through a single site or bond. At fixed order only a boundary layer of bounded thickness depends on the pinning. Its fraction vanishes as $\Lambda$ grows. The summable derivative bound for $|g|<R$ permits passage to the thermodynamic limit followed by $h\downarrow0$ term by term. Boundary conditions change the energy per site by at most a surface-to-volume term. At $h>0$ both representations compute the same local Taylor coefficients, proving the identification with $M_+$ used in Sec.~S3.
+
+\textit{High field.} In the original $Z$ basis the flips are now single sites of unit weight and the diagonal source is $k\sum_{\langle ij\rangle}\sigma_i\sigma_j+h\sum_i\sigma_i$. With $d_S=|S|$ the same argument gives $M=(4|k|+|h|)/2+M(\ee^{2M}-1)$, giving $M\le1/8$ for $4|k|+|h|\le1/8$ by the same iteration. At $h=0$ conjugate by the ground wave function and subtract the ground energy. The resulting operator acts as $Lf=\sum_i\ee^{-2G_i}[f(\sigma)-f(\sigma^i)]$, with $\sigma^i$ the configuration flipped at $i$. In the character basis $L_0\sigma_S=2|S|\sigma_S$ and the absolute column sum of $L-L_0$ is at most $2|S|(\ee^{2M}-1)$. On the odd subspace and $|\zeta-2|=1$ we have $\|(L-L_0)(L_0-\zeta)^{-1}\|_1\le2(\ee^{2M}-1)<1$ for $|k|<1/32$. At zero momentum the enclosed level is simple. The contour therefore isolates its analytic continuation uniformly in periodic volume. The local recursion of Sec.~S3 stabilizes at each order, giving the bulk gap series.
 \end{document}
 
 % Numerical inputs for the Letter. Nothing below is typeset.
@@ -507,6 +597,35 @@ The central-binomial bound $\binom{2n}{n}\le4^n/\sqrt{\pi n}$ bounds each integr
 % 14,8405307215699595244802354689/637129677864960000000,-2346658270003343/65229815808,,
 % 15,2731663727832158142911052891461/66898616175820800000000,-30733644800708839/260919263232,,
 % 16,226899983141750183235043673256789143/1798234802806063104000000000,-40260089643205302341/150289495621632,,
+%
+% Additional fixed-field rotations in Table S1.
+% source,rounded_k,n,c_n (including c_0)
+% gap,0.32852612712358844,0,-1.657052254247176837
+% gap,0.32852612712358844,1,0.2839336995521781759
+% gap,0.32852612712358844,2,0.08172652245423001061
+% gap,0.32852612712358844,3,0.04152706624115290457
+% gap,0.32852612712358844,4,0.0259524133561442362
+% gap,0.32852612712358844,5,0.01808864340836375401
+% gap,0.32852612712358844,6,0.01349064689600650013
+% gap,0.32852612712358844,7,0.01053700314035608231
+% gap,0.32852612712358844,8,0.008510855157983925751
+% gap,0.32852612712358844,9,0.007051816234086220707
+% gap,0.32852612712358844,10,0.005961138025617244811
+% gap,0.32852612712358844,11,0.005121252649571532596
+% gap,0.32852612712358844,12,0.004458676592013597825
+% chi,0.32847916972054040,0,-1.656958339441080952
+% chi,0.32847916972054040,1,0.2839161606106116453
+% chi,0.32847916972054040,2,0.08172025447406372489
+% chi,0.32847916972054040,3,0.04152340674091002659
+% chi,0.32847916972054040,4,0.02594988033224258916
+% chi,0.32847916972054040,5,0.0180867295067789341
+% chi,0.32847916972054040,6,0.01348912112190847959
+% chi,0.32847916972054040,7,0.01053574187207698132
+% chi,0.32847916972054040,8,0.008509784889754481302
+% chi,0.32847916972054040,9,0.007050889882760532495
+% chi,0.32847916972054040,10,0.005960323711220495702
+% chi,0.32847916972054040,11,0.005120527836373376523
+% chi,0.32847916972054040,12,0.004458024792012724169
 %
 % P_j(x) as used for the nonlinear response. Each row is j followed by
 % the exact coefficients of x^0 through x^j, separated by spaces.

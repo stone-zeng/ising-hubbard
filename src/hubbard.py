@@ -1,6 +1,6 @@
 """Reproduce the thermodynamic-limit tables and plots in hubbard.tex.
 
-Run with assertions enabled. See Hubbard Supplemental Material S1–S6.
+Run with assertions enabled. See the Hubbard Supplemental Material.
 The Hubbard calculation uses series coefficients. AFQMC data enter only the
 comparison. Units are t=1 and the physical energies use U n_up n_down.
 """
@@ -16,12 +16,20 @@ from pathlib import Path
 import mpmath as mp
 import numpy as np
 from finite import coefficients, gauss, hubbard
+from hubbard_bounds import estimator_intervals, kernel, moment_examples, outward, sign_certificate
 from scipy.linalg import eigh
 
 HERE = Path(__file__).resolve().parent
 DATA = Path(os.environ.get("HUBBARD_INPUTS", HERE / "data" / "hubbard"))
 A = 4
-COUPLINGS = (2, 4, 6, 8)
+COUPLINGS = (2, 4, 6, 8)  # Points with independent AFQMC data
+WEAK = F(1, 4)
+SERIES_COUPLINGS = (WEAK, *COUPLINGS)
+
+
+def tag_for_u(u):
+    """Canonical spelling of U/t, e.g. 1/4 -> 1_4."""
+    return str(F(u)).replace("/", "_")
 
 
 def read_coefficients(u):
@@ -34,7 +42,8 @@ def read_coefficients(u):
                 * sum(F(comb(n, j) * comb(2 * j, j) ** 2, (-16) ** j) for j in range(n + 1))
             )
         return c, None
-    with (DATA / f"series_U{u}.csv").open() as f:
+    label = tag_for_u(u)
+    with (DATA / f"series_U{label}.csv").open() as f:
         rows = list(csv.reader(f))
     assert [int(row[0]) for row in rows] == list(range(9))
     c = [F(row[1]) for row in rows]
@@ -44,12 +53,13 @@ def read_coefficients(u):
     assert c[2] == F(A, 8) + (64 / b - F(48, 4 * A + u) - F(2, A) - 4 * A) / b**2
     if u == 4:
         assert c[3] == F(288341, 1451520)
-    with (DATA / f"response_U{u}.csv").open() as f:
+    with (DATA / f"response_U{label}.csv").open() as f:
         rows = list(csv.reader(f))
     assert [int(row[0]) for row in rows] == list(range(9))
-    assert max(abs(F(row[1]) - c[j]) for j, row in enumerate(rows)) < F(1, 10**12)
+    assert [F(row[1]) for row in rows] == c
     dc = [F(row[2]) for row in rows]
-    assert dc[0] == -F(1, 4) and abs(dc[1] - 4 / b**2) < F(1, 10**13)
+    assert dc[0] == -F(1, 4) and dc[1] == 4 / b**2
+    assert dc[2] == (-64 / b**2 + F(48, (4 * A + u) ** 2)) / b**2 - 2 * (c[2] - F(A, 8)) / b
     return c, dc
 
 
@@ -153,10 +163,14 @@ def poly(p):
 def recover(c, dc, k):
     """[k/k] from N=2k+2 input orders. Integration with v=1-s^2."""
     r = curvature(c)
-    p, q, dp, dq = pade(r, k, k, curvature(dc))
+    if dc is None:
+        p, q = pade(r, k, k)
+    else:
+        p, q, dp, dq = pade(r, k, k, curvature(dc))
+        dP, dQ = map(poly, (dp, dq))
     if sturm(q):
         return None
-    P, Q, dP, dQ = map(poly, (p, q, dp, dq))
+    P, Q = map(poly, (p, q))
 
     def moment(power, derivative=False):
         def f(s):
@@ -168,9 +182,9 @@ def recover(c, dc, k):
 
         return mp.quad(f, [0, mp.mpf("0.25"), mp.mpf("0.65"), 1])
 
-    b, db = scalar(2 * c[1]), scalar(2 * dc[1])
+    b = scalar(2 * c[1])
     E = -A + b - moment(2)
-    D = db - moment(2, True)
+    D = None if dc is None else scalar(2 * dc[1]) - moment(2, True)
     m = (b - moment(0)) / (2 * A)
     return E, D, m
 
@@ -202,7 +216,11 @@ def lower_energy(c, steps=512):
     The bound is in the conventional (uncentered) energy convention.
     """
     m = (len(c) - 1) // 2
-    p, q = pade([j * c[j] for j in range(1, 2 * m + 1)], m - 1, m)
+    moments = [j * c[j] for j in range(1, 2 * m + 1)]
+    p, q = pade(moments, m - 1, m)
+    if m == 4:
+        # Positive Hankel pencils also check the four-node rule in S6.
+        assert kernel(moments)[:2] == (p, q)
     assert not sturm(q)
     z0, result = F(0), -A
     for j in range(1, steps + 1):
@@ -231,6 +249,25 @@ def trial(n=80):
     return -norm * s + h * h / 4 + 1
 
 
+def occupancy_bounds(c8, upper4):
+    """Concavity at U=4 using the free band, the trial state, and G_8 at U=8."""
+    # Machin's formula with alternating bounds on the two arctangents.
+    pi_lower = 16 * sum(F((-1) ** j, (2 * j + 1) * 5 ** (2 * j + 1)) for j in range(4)) - F(4, 239)
+    assert pi_lower > F("3.14159")
+    lower0 = -16 / F("3.14159") ** 2
+    lower8 = lower_energy(c8)
+    lo, hi = (lower8 - upper4) / 4, (upper4 - lower0) / 4
+    assert lo > F("0.00052") and hi < F("0.20605")
+    return (
+        4,
+        outward((lower0, lower0), 12)[0],
+        outward((upper4, upper4), 12)[1],
+        outward((lower8, lower8), 12)[0],
+        *outward((lo, hi), 12),
+        *outward((lo, hi), 5),
+    )
+
+
 # Bulk observables, comparison data and diagnostics
 # ──────────────────────────────────────────────────
 
@@ -247,28 +284,44 @@ def run(dest, checks=False):
     mp.mp.dps = 52
     dest.mkdir(exist_ok=True, parents=True)
     energies, shifts, poles, comparison = [], [], [], []
-    bounds = []
+    bounds, sensitivity, enclosures, signs = [], [], [], []
+    upper4 = trial()
     ratio = [[j] for j in range(1, 9)]
     with (DATA / "afqmc.csv").open() as f:
         benchmark = {int(row["U"]): row for row in csv.DictReader(f)}
-    for u in (0,) + COUPLINGS:
+    for u in (0, *SERIES_COUPLINGS):
         c, dc = read_coefficients(u)
-        for j in range(1, 9):
-            ratio[j - 1].append(scalar(c[j] / (2 * A * a(j))))
-        if u == 0:
-            continue
-        for typ, series, l, h in [
-            ("energy", compose(c), 4, 4),
-            ("energy", compose(c), 4, 3),
-            ("curvature", curvature(c), 2, 2),
-            ("curvature", curvature(c), 3, 3),
-        ]:
+        if u != WEAK:
+            for j in range(1, 9):
+                ratio[j - 1].append(scalar(c[j] / (2 * A * a(j))))
+        jobs = [("curvature", curvature(c), k, k) for k in (2, 3)]
+        if u in COUPLINGS:
+            jobs = [("energy", compose(c), 4, h) for h in (4, 3)] + jobs
+        for typ, series, l, h in jobs:
             _, q = pade(series, l, h)
             zeros = mp.polyroots([scalar(t) for t in q[::-1]], maxsteps=500, extraprec=120)
             poles.append([u, typ, l, h, sturm(q), *[mp.nstr(z, 13) for z in zeros]])
-        tag, value = direct(c, u)
         low, high = recover(c, dc, 2), recover(c, dc, 3)
         assert low is not None and high is not None
+
+        def spin_check(m):
+            if m < 0:
+                return "negative"
+            return "above_half" if m > mp.mpf("0.5") else "in_range"
+
+        sensitivity.append(
+            (u, low[0], high[0], low[2], high[2], spin_check(low[2]), spin_check(high[2]))
+        )
+        enclosures.append(estimator_intervals(u, c[1:], dc[1:] if dc else None, high))
+        if u in (0, WEAK):
+            signs.append(sign_certificate(u, c[1:]))
+            assert low[2] < 0 and high[2] < 0
+            print(
+                f"U/t={u}   no curvature pole, negative m6 and m8: {float(low[2]):.8f}, {float(high[2]):.8f}"
+            )
+            continue
+        assert all(spin_check(v[2]) == "in_range" for v in (low, high))
+        tag, value = direct(c, u)
         energies.append([u, tag, value, *low, *high])
         print(
             f"U/t={u}  direct {tag} {float(value): .8f}   E, D, m from R[3/3]  ",
@@ -293,14 +346,39 @@ def run(dest, checks=False):
         )
         shifts.append([u] + [1000 * abs(v - ref) for v in (value, low[0], high[0])])
         if u == 4:
-            e_min, e_max = lower_energy(c), trial()
-            assert F(-106984, 10**5) < e_min < e_max < F(-79697, 10**5)
-            print("U=4  lower/upper (outward rounding in the Letter)", float(e_min), float(e_max))
+            examples = list(moment_examples(c[1:]))
+            assert mp.mpf("-0.8718") <= high[0] <= mp.mpf("-0.8590")
+            save(
+                dest,
+                "moment_examples.csv",
+                "a,b,w,m_s,E_lower_6,E_upper_6,E_lower,E_upper,minor_lower,Bernstein_lower",
+                examples,
+            )
+            e_min = lower_energy(c)
+            assert F(-1069835, 10**6) < e_min < upper4 < F(-79697, 10**5)
+            print("U=4  lower/upper (outward rounding in the Letter)", float(e_min), float(upper4))
             for N in [4, 6, 8]:
                 s = sum(c[: N + 1]) + 1
                 g = gauss(c[: N + 1]) + 1
-                bounds.append([N, scalar(s), g, scalar(lower_energy(c[: N + 1])), scalar(e_max)])
+                lower = e_min if N == 8 else lower_energy(c[: N + 1])
+                bounds.append([N, scalar(s), g, scalar(lower), scalar(upper4)])
                 print(f"  N={N}    partial {float(s): .9f}     Gauss {float(g): .9f}")
+    d_bounds = occupancy_bounds(read_coefficients(8)[0], upper4)
+    save(
+        dest,
+        "occupancy_bounds.csv",
+        "U,E_at_0_lower,E_at_4_upper,E_at_8_lower,D_lower,D_upper,D_lower_5,D_upper_5",
+        [d_bounds],
+    )
+    print(f"U/t=4   physical double occupancy between {d_bounds[-2]} and {d_bounds[-1]}")
+    save(dest, "curvature.csv", "U,E6,E8,m6,m8,spin6,spin8", sensitivity)
+    save(
+        dest,
+        "estimator_intervals.csv",
+        "U,E8_lower,E8_upper,m8_lower,m8_upper,D8_lower,D8_upper",
+        enclosures,
+    )
+    save(dest, "weak_sign.csv", "U,twice_c1,integral_lower,m8_upper", signs)
     save(dest, "bounds.csv", "N,partial,Gaussian,certified_lower,Slater_upper", bounds)
     save(dest, "coefficients_normalized.csv", "n,m0,m2,m4,m6,m8", ratio)
     save(
@@ -324,7 +402,7 @@ def run(dest, checks=False):
     )
 
     if checks:
-        for u in (0,) + COUPLINGS:
+        for u in (0, *SERIES_COUPLINGS):
             bulk(5, u)
         save(dest, "plaquette.csv", "order,E0_ED,E0_Gauss,error", plaquette(256))
 
@@ -390,14 +468,16 @@ def bulk(n, u):
     The third difference in total perimeter removes both multiplicities.
     """
     out = [F(0)] * (n + 1)
+    # Integer recursion in the common energy unit t/denominator.
+    U, t = F(u).numerator, F(u).denominator
     for a in range(1, (n + 2) // 2 + 1):
         for b in range(a, n + 3 - a):
             d = n + 2 - a - b
             if not 0 <= d <= 3:
                 continue
             w = (-1) ** d * comb(3, d) * a * b * (1 if a == b else 2)
-            for k, c in enumerate(coefficients(hubbard(a, b, u, 1, 4), n)):
-                out[k] += w * c
+            for k, c in enumerate(coefficients(hubbard(a, b, U, t, 4 * t), n)):
+                out[k] += w * c / t
     assert out == read_coefficients(u)[0][: n + 1]
     print(f"Square lattice  U/t = {u}  exact agreement through x^{n}")
 
