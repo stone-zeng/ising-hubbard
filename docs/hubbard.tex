@@ -2,7 +2,7 @@
 % Standalone REVTeX 4.2 Letter. Run pdflatex twice or latexmk -pdf.
 % The plots and bibliography are embedded. No external data files are read.
 % Supplemental Material follows the references. Input series are included as comments after \end{document}.
-\documentclass[aps,prl,reprint,amsmath,groupedaddress,nofootinbib]{revtex4-2}
+\documentclass[aps,prl,reprint,floatfix,amsmath,groupedaddress,nofootinbib]{revtex4-2}
 \usepackage[T1]{fontenc}
 \usepackage{newtxtext,newtxmath}
 \usepackage{microtype}
@@ -10,6 +10,7 @@
 \usepackage{xcolor}
 \usepackage{pgfplots}
 \pgfplotsset{compat=1.18}
+\usepgfplotslibrary{fillbetween}
 \definecolor{navy}{HTML}{184D77}
 \definecolor{brick}{HTML}{B4441D}
 \definecolor{teal}{HTML}{00766A}
@@ -44,13 +45,13 @@
 \noaffiliation
 \date{2026-12-19}
 \begin{abstract}
-We derive a convergent expansion for the ground-state energy of the half-filled repulsive Hubbard model on the square lattice. As the hopping increases, a staggered field selecting a N\'eel state vanishes. The signed sums over hopping paths yield a positive moment sequence after multiplication by the order. This gives a uniform energy remainder bound and an asymptotic formula for the staggered magnetization. We compute eight orders and test an extrapolation motivated by Goldstone modes. At $U/t=2,4,6$, and $8$ its energies differ from Monte Carlo benchmarks by less than $0.004t$ per site. At $U/t=1/4$ it gives an unphysical negative magnetization despite having no pole on the integration path. At $U/t=4$ we construct positive measures with the same eight moments and endpoint energy but different staggered moments.
+We follow the half-filled square-lattice Hubbard model from a pinned N\'eel state to zero staggered field by restoring the hopping. Hopping paths have both signs, yet the full energy coefficients weighted by order are positive moments. With $N$ coefficients we bound the finite-field spin and obtain a zero-field energy error at most $4t/N$ for even $N$. The staggered magnetization is the limiting slope along this path. At $U/t=4$ positive measures matching eight moments and a common endpoint energy admit spins from zero to $0.28$. A Goldstone-mode extrapolation gives energies within $0.004t$ per site of Monte Carlo benchmarks at $U/t=2,4,6,8$, yet gives a negative spin at $U/t=1/4$.
 \end{abstract}
 \maketitle
 
-How much information about a quantum antiferromagnet can be recovered by expanding about a single spin configuration? At half filling the nearest-neighbor Hubbard model on the square lattice interpolates between a nested Fermi surface and localized spins coupled by superexchange \cite{Hubbard,Arovas}. Series about an Ising reference state have long been used to study this crossover \cite{Shi}. The difficulty is to control the limit in which the field selecting the reference state vanishes. The low-energy spin excitations become especially important in this limit.
+At half filling the square-lattice Hubbard model connects a nested Fermi surface to localized spins coupled by superexchange \cite{Hubbard,Arovas}. Shi and Singh expanded about an Ising reference state \cite{Shi}. Here a staggered field selects the spins and the hopping restores their motion. How much can a short energy series tell us about antiferromagnetic order?
 
-Our starting point is the Lee--Yang description of the Ising model in terms of positive moments \cite{Moussa,Li}. Here the individual fermion paths have both signs. We use the indefinite quadratic form of the fermionic Lee--Yang theorem \cite{Rayudu} to control the trace as the hopping and the staggered field vary together. We prove the required zero exclusion directly on this path.
+The classical Lee--Yang moment expansion of Moussa \cite{Moussa} and its endpoint analysis by Li \emph{et al.} \cite{Li} suggest looking for positive moments despite the signs of fermionic paths. We apply the fermionic Lee--Yang argument of Rayudu \emph{et al.} \cite{Rayudu} when hopping and field vary together in the complex plane. The resulting moments constrain a combination of kinetic energy and spin along the real path.
 
 \lead{From the N\'eel state to zero field}
 On an even square torus of $V$ sites let $\eta_i=(-1)^{i_x+i_y}$ and take $t>0$, $U\geq0$. Define
@@ -84,9 +85,7 @@ For a half-filled occupation state $C$, let $d_C$ count orbitals whose occupanci
 \end{equation}
 Brackets extract coefficients about the origin. This is a finite expression for each coefficient as a rational function of the couplings.
 
-To obtain \eref{walk}, hold $p$ fixed and subtract the reference energy. For $G=(\zeta-\Delta)^{-1}$, a contour about the isolated reference level gives the shift as
-$-\oint\log\det(1-qGW)\,\dd\zeta/(2\pi i)$.
-At order $q^{2m}$ the residue involves $\tr[(GW)^{2m}]/(2m)$. Cyclic averaging over the $r$ visits to $\Omega$ replaces $1/(2m)$ by $1/r$. These visits supply $\zeta^{-r}$. Assign each bond an independent hopping amplitude. Energy additivity on disconnected supports forces the sum of the paths belonging to each disconnected monomial to vanish. Individual paths need not cancel separately. Translation, accompanied by spin exchange for a sublattice interchange, then fixes the first source per unit volume. For torus lengths $L>2m$ no path winds around the torus. A closed hopping flow crosses every internal cut of its bounding rectangle at least twice. Thus its side lengths in sites obey $a+b\le m+2$, and each coefficient stabilizes with volume.
+At fixed $p$ subtract the reference energy and put $G=(\zeta-\Delta)^{-1}$. The shift is $-\oint\log\det(1-qGW)\,\dd\zeta/(2\pi i)$ on a contour enclosing the reference level. The residue at order $q^{2m}$ involves $\tr[(GW)^{2m}]/(2m)$. Cyclic averaging roots a path at $\Omega$ with weight $1/r$ and $r$ visits supply $\zeta^{-r}$. Independent bond amplitudes and energy additivity cancel disconnected supports. Translation with spin exchange fixes the first source. For torus lengths $L>2m$ there is no winding. A closed flow crosses each internal cut of its bounding rectangle at least twice, so its sides obey $a+b\le m+2$.
 
 For $B=2A+U$, the first two orders are
 \begin{align}
@@ -105,7 +104,39 @@ Although \eref{walk} contains signed terms, there is a finite positive measure $
  \label{moments}
 \end{equation}
 
-\begin{figure}[t]
+Consider the full Fock trace $Z_\beta=\tr\exp[-\beta H(x)]$ at finite $V$. Set $S_{i\sigma,i\sigma}=\eta_i\sigma$, $\sigma=\pm1$, so $S^2=1$ and $SK=-KS$. Work in the $q$ plane cut along $(-\infty,-1]\cup[1,\infty)$ with $\operatorname{Re}p>0$. Then $|\operatorname{Im}q|<\operatorname{Re}p$ and $L=ApS-qK$ obeys
+\begin{equation}
+ L^\dagger S+SL\succeq 2(A\operatorname{Re}p-\|K\||\operatorname{Im}q|)I\succ0.
+ \label{ineq}
+\end{equation}
+Hence $T=\exp(\epsilon L)$ satisfies $T^\dagger S T\succ S$ for $\epsilon>0$.
+
+We use the block argument of Ref.~\cite{Rayudu}, Theorem~4 and Remark~5. At slice $\ell$ give each orbital $\alpha$ a variable $u_{\alpha\ell}$ for a deviation from $\Omega$. The diagonal matrices $P_{0\ell},P_{1\ell}$ of empty and occupied weights have entries $(u,1)$ for $S_{\alpha\alpha}=1$ and $(1,u)$ otherwise. The free trace polynomial is the determinant of the cyclic block operator
+\begin{equation}
+ (\mathcal B v)_\ell=P_{0\ell}v_\ell-s_\ell T P_{1,\ell+1}v_{\ell+1},
+ \qquad\prod_\ell s_\ell=-1 ,
+ \label{block}
+\end{equation}
+where $s_\ell=\pm1$. Each variable occurs in just one column. Elimination gives $\prod_\ell\det P_{0\ell}$ times $\det(I+\prod_\ell TP_{1\ell}P_{0\ell}^{-1})$ in cyclic time order \cite{Klich}. Polynomial continuation covers zero weights. For a null vector, comparing the $S$ forms across each row and summing gives
+\begin{equation}
+ 0\le\sum_{\alpha,\ell}(|u_{\alpha\ell}|^2-1)|v_{\alpha\ell}|^2 .
+ \label{disk}
+\end{equation}
+Thus the determinant cannot vanish when all $|u_{\alpha\ell}|<1$.
+
+Unequal deviations on a site mean zero or double occupancy. Removing a common factor $\exp(\epsilon U/4)$ per site and slice leaves the relative weight $\kappa=\exp(-\epsilon U/2)$ for these two states. The factor $1+\kappa(z+w)+zw$ is nonzero in the open bidisk since $|1+\kappa z|^2-|\kappa+z|^2=(1-\kappa^2)(1-|z|^2)$. Asano contraction \cite{Asano} pairs each deviation with its interaction label. Nonvanishing persists first as the remaining variables approach one radially and then in the Trotter limit by Hurwitz's theorem in $q$ (Sec.~S4).
+
+A sublattice gauge change and spin exchange make $Z_\beta$ even separately in $q$ and $p$. Thus it is entire in $x$, grows at most as $\exp[C(1+\sqrt{|x|})]$, and is positive at $x=1$. Its zeros $x_j$ lie on $(1,\infty)$. The genus-zero product gives \eref{moments} for $-(\beta V)^{-1}\log Z_\beta$ with masses $1/(\beta Vx_j)$ at $1/x_j$. For $0<x<1$ the derivative is at most $A/(2p)$ by evenness and concavity in $q$ at fixed $p$ and $\|M\|\le V$.
+
+The bound controls the total mass. Integrating before taking weak limits gives \eref{moments} first at zero temperature and then in infinite volume. At fixed volume the analytic ground energy belongs to the half-filled sector near zero, hence everywhere on $0<x<1$ by the sector characteristic polynomial, and at one by continuity. For $S_N=\sum_{n=0}^N c_n$ with $c_0=e(0)$, the geometric remainder gives
+\begin{equation}
+ 0\le e(1)-S_N\le\frac A2\int_0^1\frac{y^N\,\dd y}{\sqrt{1-y}}
+ \le\frac{A\sqrt{\pi}}{2\sqrt N}.
+ \label{tail}
+\end{equation}
+No assumption about magnetic order enters this estimate.
+
+\begin{figure}[!t]
 \centering
 \begin{tikzpicture}
 \begin{axis}[letter,height=5.32cm,xmin=.75,xmax=9.99,ymin=.19,ymax=.465,
@@ -132,45 +163,13 @@ xlabel={Order $n$},ylabel={$c_n/(2A a_n)$},clip=false]
 \label{fig:ratio}
 \end{figure}
 
-Consider the full Fock trace $Z_\beta=\tr\exp[-\beta H(x)]$ at finite $V$. Set $S_{i\sigma,i\sigma}=\eta_i\sigma$, $\sigma=\pm1$, so $S^2=1$ and $SK=-KS$. Work in the $q$ plane cut along $(-\infty,-1]\cup[1,\infty)$ with $\operatorname{Re}p>0$. Then $|\operatorname{Im}q|<\operatorname{Re}p$ and $L=ApS-qK$ obeys
-\begin{equation}
- L^\dagger S+SL\succeq 2(A\operatorname{Re}p-\|K\||\operatorname{Im}q|)I\succ0.
- \label{ineq}
-\end{equation}
-Hence $T=\exp(\epsilon L)$ satisfies $T^\dagger S T\succ S$ for $\epsilon>0$.
-
-At time slice $\ell$ give each orbital $\alpha$ a variable $u_{\alpha\ell}$ for a deviation from $\Omega$. The diagonal matrices $P_{0\ell},P_{1\ell}$ of empty and occupied weights have entries $(u,1)$ for $S_{\alpha\alpha}=1$ and $(1,u)$ otherwise. The free trace polynomial is the determinant of the cyclic block operator
-\begin{equation}
- (\mathcal B v)_\ell=P_{0\ell}v_\ell-s_\ell T P_{1,\ell+1}v_{\ell+1},
- \qquad\prod_\ell s_\ell=-1 ,
- \label{block}
-\end{equation}
-where $s_\ell=\pm1$. Each variable occurs in just one column. Elimination gives $\prod_\ell\det P_{0\ell}$ times $\det(I+\prod_\ell TP_{1\ell}P_{0\ell}^{-1})$ in cyclic time order \cite{Klich}. Polynomial continuation covers zero weights. For a null vector, comparing the $S$ forms across each row and summing gives
-\begin{equation}
- 0\le\sum_{\alpha,\ell}(|u_{\alpha\ell}|^2-1)|v_{\alpha\ell}|^2 .
- \label{disk}
-\end{equation}
-Thus the determinant cannot vanish when all $|u_{\alpha\ell}|<1$.
-
-Unequal deviations on a site mean zero or double occupancy. Removing a common factor $\exp(\epsilon U/4)$ per site and slice leaves the relative weight $\kappa=\exp(-\epsilon U/2)$ for these two states. The factor $1+\kappa(z+w)+zw$ is nonzero in the open bidisk since $|1+\kappa z|^2-|\kappa+z|^2=(1-\kappa^2)(1-|z|^2)$. Asano contraction \cite{Asano} pairs each deviation with its interaction label. Nonvanishing persists first as the remaining variables approach one radially and then in the Trotter limit by Hurwitz's theorem in $q$ (Sec.~S4).
-
-A sublattice gauge change and spin exchange make $Z_\beta$ even separately in $q$ and $p$. Thus it is entire in $x$, grows at most as $\exp[C(1+\sqrt{|x|})]$, and is positive at $x=1$. Its zeros $x_j$ lie on $(1,\infty)$. The genus-zero product gives \eref{moments} for $-(\beta V)^{-1}\log Z_\beta$ with masses $1/(\beta Vx_j)$ at $1/x_j$. For $0<x<1$ the derivative is at most $A/(2p)$ by evenness and concavity in $q$ at fixed $p$ and $\|M\|\le V$.
-
-The bound controls the total mass. Integrating before taking weak limits gives \eref{moments} first at zero temperature and then in infinite volume. At fixed volume the analytic ground energy belongs to the half-filled sector near zero, hence everywhere on $0<x<1$ by the sector characteristic polynomial, and at one by continuity. For $S_N=\sum_{n=0}^N c_n$ with $c_0=e(0)$, the geometric remainder gives
-\begin{equation}
- 0\le e(1)-S_N\le\frac A2\int_0^1\frac{y^N\,\dd y}{\sqrt{1-y}}
- \le\frac{A\sqrt{\pi}}{2\sqrt N}.
- \label{tail}
-\end{equation}
-No assumption about magnetic order enters this estimate.
-
 \lead{Staggered order}
 Let $f(h)$ be the half-filled infinite-volume energy density of $D+W-hM$ and set $\ms=-f'(0^+)/2$ in spin-$1/2$ units. The one-sided derivative exists by concavity. Replacing $qW$ by $W$ at fixed $h=Ap$ changes the energy density by at most $(1-q)\|W\|/V=O(p^2)$. Thus
 \begin{equation}
  e(1)-e(1-p^2)=2A\ms p+o(p).
  \label{cusp}
 \end{equation}
-The positive moments in \eref{moments} give the two limits
+Applying the amplitude argument of Ref.~\cite{Li}, Sec.~7, to \eref{moments} gives
 \begin{equation}
  \lim_{n\to\infty}\frac{c_n}{2A a_n}
  =\lim_{N\to\infty}\frac{\sqrt{\pi N}}{2A}[e(1)-S_N]=\ms .
@@ -186,7 +185,7 @@ At $U=0$ the two bands in a staggered field give, for $A=4t$ and $\varepsilon_{\
  \frac{c_n}{2A a_n}&=\tfrac12\big\langle(1-\varepsilon_{\bf k}^2/A^2)^n\big\rangle_{\bf k}.
  \label{band}
 \end{align}
-Brackets denote a normalized Brillouin-zone average. The endpoint energy is $-16t/\pi^2$. The logarithmic van Hove singularity makes convergence of the second line particularly slow. In fact,
+The brackets average over the Brillouin zone. The factor in the second line behaves as $\exp[-n\varepsilon_{\bf k}^2/A^2]$ near the Fermi surface, selecting a shell $|\varepsilon_{\bf k}|\lesssim A/\sqrt n$. For $U>0$ the moment representation survives without assuming free quasiparticles. The free endpoint energy is $-16t/\pi^2$. The logarithmic van Hove singularity makes convergence of the second line particularly slow. In fact,
 \begin{equation}
  \frac{c_n}{2A a_n}=
  \frac{\log(64n)+\gamma_{\rm E}}{2\pi^{3/2}\sqrt n}
@@ -195,28 +194,96 @@ Brackets denote a normalized Brillouin-zone average. The endpoint energy is $-16
 \end{equation}
 The probability density of $r=|\varepsilon_{\bf k}|/A$ close to zero is $(4/\pi^2)[\log(4/r)+O(r^2\log(1/r))]$. This follows by writing $r$ as the product of two independent absolute cosines using the sum and difference of the momenta. Setting $r=y/\sqrt n$ in \eref{band} gives \eref{vh}. A large finite-order ratio can therefore coexist with zero staggered order (Fig.~\ref{fig:ratio}).
 
+\lead{Reading the spin from the field response}
+The motion along \eref{path} changes two terms in $H$. For $0<p<1$ its slope in spin units is
+\begin{equation}
+ \mathcal S(p)=-\frac{1}{2A}\frac{\dd e(1-p^2)}{\dd p}
+ =\frac{\langle M\rangle}{2V}+\frac{p\langle W\rangle}{2AqV}.
+ \label{fieldresp}
+\end{equation}
+Restoring the hopping lowers the energy, so $\mathcal S=p e'/A$ underestimates the spin by a kinetic term. This correction vanishes as $p\downarrow0$, leaving $\mathcal S(0^+)=\ms$. The integral $\int_0^1\mathcal S\,\dd p=(E_0+A)/(2A)$ fixes only the area under the curve.
+
+Let $D_N$ be the $N/2$-node Gaussian approximation to $e'$ in \eref{moments} for even $N$. With $x=1-p^2$ we have
+\begin{equation}
+ \frac{pD_N(x)}{A}\le\mathcal S(p)\le
+ \min\left\{\frac12,\frac{pD_N(x)}{A\tanh^2(N\operatorname{artanh}p)}\right\}.
+ \label{resolve}
+\end{equation}
+At $U=A=4t$ and $p=0.30$, eight coefficients give $\mathcal S\in[0.3858,0.3970]$. Empty and doubly occupied sites carry no spin. Using this constraint and the energy at the same field gives $\langle M\rangle/(2V)\in[0.415,0.436]$ at hopping $qt$ (Sec.~S10). The two intervals are disjoint. The relative error bound resolves $p$ down to order $1/N$ and becomes ineffective at zero field.
+
 \begin{figure}[t]
 \centering
 \begin{tikzpicture}
-\begin{semilogyaxis}[letter,height=5.44cm,xmin=1.55,xmax=8.45,
-ymin=.139,ymax=230,xtick={2,4,6,8},ytick={.2,.5,1,2,5,10,20,50,100},
-yticklabels={$0.2$,$0.5$,$1$,$2$,$5$,$10$,$20$,$50$,$100$},
-xlabel={$U/t$},ylabel={$10^3 |E_{\rm est}-E_{\rm MC}|/t$},
-legend style={at={(.069,.993)},anchor=north west,font=\footnotesize,
-draw=none,fill=white,row sep=.45pt,inner sep=1pt}]
-\addplot[brick,densely dashed,mark=triangle*,mark size=2.5pt,mark options={solid}] coordinates {
- (2,13.42006575)(4,6.21435558)(6,47.43602415)(8,10.90044340)};
-\addlegendentry{Direct \pade}
-\addplot[teal,dashdotted,mark=square,mark size=2.55pt,mark options={solid,fill=white}] coordinates {
- (2,1.83628805)(4,0.83480570)(6,2.62185395)(8,6.30530667)};
-\addlegendentry{Curvature, $N=6$}
-\addplot[navy,mark=*,mark size=1.8pt] coordinates {
- (2,0.78350087)(4,0.85204817)(6,0.23734150)(8,3.74575700)};
-\addlegendentry{Curvature, $N=8$}
-\end{semilogyaxis}
+\begin{axis}[letter,height=5.85cm,xmin=0,xmax=.30,ymin=0,ymax=.51,
+xtick={0,.05,.10,.15,.20,.25,.30},xticklabel style={/pgf/number format/fixed},
+ytick={0,.1,.2,.3,.4,.5},
+xlabel={Staggered field fraction $p=h/A$},
+ylabel={Path response $\mathcal S(p)$},clip=false]
+\addplot[name path=lowS,refgray!75,line width=.6pt,no marks] coordinates {
+ (0.0000,0.00000000)(0.0001,0.00028110)(0.0004,0.00112441)(0.0010,0.00281098)(0.0025,0.00702682)
+ (0.0050,0.01404904)(0.0075,0.02106207)(0.0100,0.02806133)(0.0125,0.03504229)(0.0150,0.04200048)
+ (0.0175,0.04893147)(0.0200,0.05583091)(0.0225,0.06269454)(0.0250,0.06951819)(0.0275,0.07629778)
+ (0.0300,0.08302936)(0.0325,0.08970909)(0.0350,0.09633328)(0.0375,0.10289836)(0.0400,0.10940091)
+ (0.0425,0.11583764)(0.0450,0.12220546)(0.0475,0.12850139)(0.0500,0.13472267)(0.0525,0.14086664)
+ (0.0550,0.14693088)(0.0575,0.15291309)(0.0600,0.15881116)(0.0625,0.16462316)(0.0650,0.17034731)
+ (0.0675,0.17598204)(0.0700,0.18152591)(0.0725,0.18697767)(0.0750,0.19233623)(0.0775,0.19760066)
+ (0.0800,0.20277018)(0.0825,0.20784418)(0.0850,0.21282218)(0.0875,0.21770388)(0.0900,0.22248907)
+ (0.0925,0.22717772)(0.0950,0.23176991)(0.0975,0.23626583)(0.1000,0.24066580)(0.1100,0.25731651)
+ (0.1200,0.27248441)(0.1300,0.28623378)(0.1400,0.29864420)(0.1500,0.30980531)(0.1600,0.31981239)
+ (0.1700,0.32876261)(0.1800,0.33675218)(0.1900,0.34387413)(0.2000,0.35021680)(0.2100,0.35586280)
+ (0.2200,0.36088850)(0.2300,0.36536372)(0.2400,0.36935179)(0.2500,0.37290975)(0.2600,0.37608864)
+ (0.2700,0.37893391)(0.2800,0.38148585)(0.2900,0.38378008)(0.3000,0.38584794)};
+\addplot[name path=highS,refgray!75,line width=.6pt,no marks] coordinates {
+ (0.0000,0.50000000)(0.0001,0.50000000)(0.0004,0.50000000)(0.0010,0.50000000)(0.0025,0.50000000)
+ (0.0050,0.50000000)(0.0075,0.50000000)(0.0100,0.50000000)(0.0125,0.50000000)(0.0150,0.50000000)
+ (0.0175,0.50000000)(0.0200,0.50000000)(0.0225,0.50000000)(0.0250,0.50000000)(0.0275,0.50000000)
+ (0.0300,0.50000000)(0.0325,0.50000000)(0.0350,0.50000000)(0.0375,0.50000000)(0.0400,0.50000000)
+ (0.0425,0.50000000)(0.0450,0.50000000)(0.0475,0.50000000)(0.0500,0.50000000)(0.0525,0.50000000)
+ (0.0550,0.50000000)(0.0575,0.50000000)(0.0600,0.50000000)(0.0625,0.50000000)(0.0650,0.50000000)
+ (0.0675,0.50000000)(0.0700,0.50000000)(0.0725,0.50000000)(0.0750,0.50000000)(0.0775,0.50000000)
+ (0.0800,0.50000000)(0.0825,0.50000000)(0.0850,0.50000000)(0.0875,0.50000000)(0.0900,0.50000000)
+ (0.0925,0.50000000)(0.0950,0.50000000)(0.0975,0.50000000)(0.1000,0.50000000)(0.1100,0.50000000)
+ (0.1200,0.48703571)(0.1300,0.46840825)(0.1400,0.45351600)(0.1500,0.44155532)(0.1600,0.43192337)
+ (0.1700,0.42415948)(0.1800,0.41790606)(0.1900,0.41288178)(0.2000,0.40886274)(0.2100,0.40566903)
+ (0.2200,0.40315488)(0.2300,0.40120134)(0.2400,0.39971078)(0.2500,0.39860269)(0.2600,0.39781041)
+ (0.2700,0.39727855)(0.2800,0.39696098)(0.2900,0.39681923)(0.3000,0.39682112)};
+\addplot[draw=none,fill=navy!15,forget plot] fill between[of=lowS and highS];
+\addplot[brick,line width=1.05pt,no marks] coordinates {
+ (0.0000,0.00000000)(0.0001,0.00111909)(0.0004,0.00410140)(0.0010,0.00990790)(0.0025,0.02420492)
+ (0.0050,0.04771198)(0.0075,0.07083110)(0.0100,0.09346490)(0.0125,0.11549989)(0.0150,0.13682744)
+ (0.0175,0.15735057)(0.0200,0.17698696)(0.0225,0.19567050)(0.0250,0.21335168)(0.0275,0.22999739)
+ (0.0300,0.24558999)(0.0325,0.26012614)(0.0350,0.27361521)(0.0375,0.28607759)(0.0400,0.29754292)
+ (0.0425,0.30804830)(0.0450,0.31763667)(0.0475,0.32635517)(0.0500,0.33425379)(0.0525,0.34138415)
+ (0.0550,0.34779842)(0.0575,0.35354848)(0.0600,0.35868518)(0.0625,0.36325780)(0.0650,0.36731367)
+ (0.0675,0.37089779)(0.0700,0.37405269)(0.0725,0.37681829)(0.0750,0.37923186)(0.0775,0.38132801)
+ (0.0800,0.38313875)(0.0825,0.38469357)(0.0850,0.38601955)(0.0875,0.38714144)(0.0900,0.38808187)
+ (0.0925,0.38886139)(0.0950,0.38949869)(0.0975,0.39001069)(0.1000,0.39041268)(0.1100,0.39117673)
+ (0.1200,0.39106424)(0.1300,0.39051777)(0.1400,0.38981255)(0.1500,0.38911316)(0.1600,0.38851228)
+ (0.1700,0.38805667)(0.1800,0.38776438)(0.1900,0.38763601)(0.2000,0.38766206)(0.2100,0.38782765)
+ (0.2200,0.38811548)(0.2300,0.38850774)(0.2400,0.38898716)(0.2500,0.38953769)(0.2600,0.39014480)
+ (0.2700,0.39079558)(0.2800,0.39147878)(0.2900,0.39218468)(0.3000,0.39290502)};
+\addplot[navy,densely dashed,line width=1.12pt,no marks] coordinates {
+ (0.0000,0.28000000)(0.0001,0.28028194)(0.0004,0.28075287)(0.0010,0.28153785)(0.0025,0.28329987)
+ (0.0050,0.28604452)(0.0075,0.28868301)(0.0100,0.29125030)(0.0125,0.29375538)(0.0150,0.29619984)
+ (0.0175,0.29858263)(0.0200,0.30090189)(0.0225,0.30315570)(0.0250,0.30534248)(0.0275,0.30746121)
+ (0.0300,0.30951147)(0.0325,0.31149347)(0.0350,0.31340799)(0.0375,0.31525634)(0.0400,0.31704027)
+ (0.0425,0.31876190)(0.0450,0.32042363)(0.0475,0.32202807)(0.0500,0.32357796)(0.0525,0.32507611)
+ (0.0550,0.32652537)(0.0575,0.32792852)(0.0600,0.32928831)(0.0625,0.33060740)(0.0650,0.33188832)
+ (0.0675,0.33313346)(0.0700,0.33434511)(0.0725,0.33552538)(0.0750,0.33667624)(0.0775,0.33779954)
+ (0.0800,0.33889697)(0.0825,0.33997006)(0.0850,0.34102026)(0.0875,0.34204886)(0.0900,0.34305705)
+ (0.0925,0.34404590)(0.0950,0.34501640)(0.0975,0.34596943)(0.1000,0.34690580)(0.1100,0.35049815)
+ (0.1200,0.35387093)(0.1300,0.35704882)(0.1400,0.36004880)(0.1500,0.36288309)(0.1600,0.36556114)
+ (0.1700,0.36809086)(0.1800,0.37047936)(0.1900,0.37273338)(0.2000,0.37485948)(0.2100,0.37686419)
+ (0.2200,0.37875397)(0.2300,0.38053525)(0.2400,0.38221433)(0.2500,0.38379738)(0.2600,0.38529040)
+ (0.2700,0.38669914)(0.2800,0.38802913)(0.2900,0.38928560)(0.3000,0.39047352)};
+\draw[brick,thin] (axis cs:.020,.168)--(axis cs:.056,.089);
+\node[anchor=west,text=brick,font=\footnotesize,inner sep=1pt] at (axis cs:.057,.086) {$\mathcal S(0^+)=0$};
+\draw[navy,thin] (axis cs:.080,.336)--(axis cs:.126,.213);
+\node[anchor=west,text=navy,font=\footnotesize,inner sep=1pt] at (axis cs:.127,.206) {$\mathcal S(0^+)=0.28$};
+\end{axis}
 \end{tikzpicture}
-\caption{Absolute energy differences from the central AFQMC values \cite{Qin}, on a logarithmic scale. $N$ counts input powers of $x$. At $U/t=4$ the two curvature estimates nearly coincide. At $U/t=6$ the eighth-order difference is smaller than the reported Monte Carlo uncertainty of $0.0003t$.}
-\label{fig:energy}
+\caption{At $U=A=4t$, eight moments bound the path response (shading). Two admissible continuations with $E_0/t=-0.860$ have the same area on $0\le p\le1$ but different intercepts. Only the low-field portion is shown. The curves illustrate the information in the moments and do not represent distinct Hubbard states.}
+\label{fig:response}
 \end{figure}
 
 \begin{table*}[t]
@@ -263,24 +330,29 @@ For $R(1^-)=3C_{\rm G}/4$ we additionally require $r''(p)=o(p^{-1/2})$. Positivi
 At differentiability points the physical double occupancy is $\mathcal D=\partial_U E_0$ at fixed $t$. We compute $\widehat{\mathcal D}=\partial_U\widehat E_0$ by differentiating the recursion and the \pade{} system at fixed $t,A$. Convergence of the energy series alone gives no error bound for this derivative. No Monte Carlo data enter the fits.
 
 \lead{Comparison with simulations}
-Compared with the direct \pade{} fit, the eighth-order curvature estimate reduces the energy discrepancy at all four couplings in Table~\ref{tab:data} (Fig.~\ref{fig:energy}). At $U/t=4$ the shift from six to eight orders is $0.000017t$, compared with $0.00085t$ from the AFQMC central value. Order variation understates the discrepancy here. At $U/t=8$ the energy discrepancy reaches $0.00375t$ and $\widehat{\mathcal D}$ falls about $11\%$ below the benchmark.
+Compared with the direct \pade{} fit, the eighth-order curvature estimate reduces the energy discrepancy at all four couplings in Table~\ref{tab:data} (Fig.~\ref{fig:energy}(b)). At $U/t=4$ the shift from six to eight orders is $0.000017t$, compared with $0.00085t$ from the AFQMC central value. Order variation understates the discrepancy here. At $U/t=8$ the energy discrepancy reaches $0.00375t$ and $\widehat{\mathcal D}$ falls about $11\%$ below the benchmark.
 
 The slope integral weights the endpoint more heavily. At $U/t=8$, $\widehat m_{\rm s}$ moves from $0.353$ to $0.273$. The drop of the eighth-order estimate between $U/t=6$ and $8$ is smaller than this order dependence.
 
 \lead{A sign test for the extrapolation}
 By evenness and concavity of $f$, $\ms\ge0$. All twelve curvature fits at $N=6,8$ in Sec.~S7 pass a Sturm pole test on $[0,1]$. Yet both orders give negative staggered magnetizations at $U/t=0$ and $1/4$. At $U/t=1/4$ the eighth-order result is $-0.02531$. A 16-panel lower sum for the second integral establishes the sign in \eref{est}. Continuity from $U=0$ proves the failure for all sufficiently small positive $U$. A pole test alone cannot establish the reliability of the inferred magnetization.
 
-How far do the eight coefficients constrain the slope at a coupling where the sign test succeeds? In Sec.~S8 we construct two positive measures for the $U/t=4$ inputs. They give the same eight moments, obey the derivative bound, and share the same $C_{\rm G}$ and endpoint energy. The common energy can be chosen anywhere in $[-0.8718,-0.8590]t$, which includes both the eighth-order estimate and the AFQMC central value. Their staggered spins are $0.10$ and $0.28$. Thus even exact knowledge of the endpoint energy would leave a large ambiguity within the moment class. This example concerns the available information and implies no degeneracy of the Hubbard model.
+Figure~\ref{fig:response} shows a stronger limitation. At $U/t=4$ we keep all eight moments, the derivative bound, $C_{\rm G}=0.10t$ and any one $E_0/t\in[-0.8718,-0.8590]$. Within this class the inferred $\ms$ can take every value in $[0,0.28]$ (Sec.~S8). The two curves show how the same energy can conceal a change of intercept. The construction tests what the data imply. It assumes no Goldstone theory for a state with vanishing order.
 
 
 \lead{Bounds independent of the extrapolation}
-For even $N$ take the $N/2$-node Gaussian rule $(\lambda_j,w_j)$ for $\rho$ from its first $N$ moments, using the actual support if the moment matrix is singular. Then
+With the nodes and weights of $D_N$ in \eref{resolve}, define the conventional energy estimate
 \begin{equation}
- E_0\ge G_N=-A+\sum_{j=1}^{N/2}w_j
+ G_N=-A+\sum_{j=1}^{N/2}w_j
  \frac{-\log(1-\lambda_j)}{\lambda_j}.
  \label{gauss}
 \end{equation}
-For $0\le y<1$ all $\lambda$ derivatives of $(1-y\lambda)^{-1}$ are nonnegative, so Hermite interpolation at the nodes gives a polynomial minorant of degree at most $N-1$. Integrate first over $\rho$, then over $y$. At a zero node use the continuous value one. At $U/t=4$, $S_8+U/4\simeq-1.37269t$ and $G_8\simeq-1.06983t$.
+At a zero node use the value one. Integrating the relative error with $2pe'\le A$ gives (Sec.~S10)
+\begin{equation}
+ 0\le E_0-G_N\le A/N .
+ \label{gnbound}
+\end{equation}
+At $U/t=4$ the direct sum gives $S_8+U/4\simeq-1.37269t$ and $G_8\simeq-1.06983t$.
 
 For $U>0$ take the Slater state of $W-bM$ at $b=1.4t$. Its spin sectors factorize, giving $\mathcal D_{\rm trial}=(1-m^2)/4$ for $m=\langle M\rangle/V$. Since $bm-Um^2/4\le b^2/U$,
 \begin{equation}
@@ -293,7 +365,7 @@ A rational midpoint sum for the Gaussian resolvent and a binomial expansion with
  -1.06984\le E_0/t\le -0.79697\qquad (U/t=4).
  \label{cert}
 \end{equation}
-The narrower discrepancies in Table~\ref{tab:data} are empirical. On a four-site open square, diagonalization gives $E_0/t=-0.5256871208655$ at the same interaction. With $A=2t$ the Gaussian errors at $N=64$ and $256$ are $6.99\times10^{-4}t$ and $5.83\times10^{-9}t$.
+The smaller discrepancies in Table~\ref{tab:data} are empirical.
 
 \lead{A bound on double occupancy}
 Write $t=1$. The conventional $E_0(U)$ is concave as the infimum of affine functions of $U$. The variational principle bounds any ground-state double occupancy by two secant slopes. In particular,
@@ -310,10 +382,10 @@ To see this, use a ground state at $U=4$ as a trial state at both $0$ and $8$. I
 The wide interval illustrates the distinction between bounding the physical observable and evaluating $\partial_U\widehat E_0$ accurately.
 
 \lead{Conclusion}
-The signed series converges to the physical energy at half filling for every $U\ge0$. Its asymptotic amplitude measures staggered order. Eight orders give useful energy estimates at intermediate coupling but cannot establish weak-coupling order or its onset.
+The energy averages the response over the field path. The staggered spin probes its intercept. The moment bounds resolve the spin at finite field while the zero-field extrapolation remains sensitive to low-energy assumptions.
 
 \lead{Data availability}
-The accompanying code reproduces both figures, all tables and the rational bounds.
+The code reproduces all figures, tables and rational bounds.
 
 % The references are inline. Disable REVTeX's automatic BibTeX lookup.
 \makeatletter
@@ -330,13 +402,15 @@ Z.-P. Shi and R. R. P. Singh, \linkdoi{10.1103/PhysRevB.52.9620}{Phys. Rev. B \t
 \bibitem{Moussa}
 P. Moussa, \href{https://www.numdam.org/item/AIHPA_1983__38_4_309_0/}{Ann. Inst. Henri Poincar\'e A \textbf{38}, 309 (1983)}.
 \bibitem{Li}
-J. Li, Y. Li, Y. Qi, and H.-Y. Sun, \href{https://github.com/DavetheSlayer/3d-ising-formalization-evidence/}{\emph{An exact solution to the three-dimensional Ising model: the arithmetic construction}}, manuscript (18 December 2026), Sec.~8 and Appendix~D.
+J. Li, Y. Li, Y. Qi, and H.-Y. Sun, \href{https://github.com/DavetheSlayer/3d-ising-formalization-evidence/}{\emph{An exact solution to the three-dimensional Ising model: the arithmetic construction}}, manuscript (18 December 2026), Secs.~5, 7, 8 and Appendices B, D.
 \bibitem{Rayudu}
 C. Rayudu, T. Misawa, A. Zhao, and J. Takahashi, \emph{Lee-Yang theorem for fermions}, \href{https://arxiv.org/abs/2609.23942}{arXiv:2609.23942}.
 \bibitem{Klich}
 I. Klich, \href{https://arxiv.org/abs/cond-mat/0209642}{arXiv:cond-mat/0209642}.
 \bibitem{Asano}
 T. Asano, \linkdoi{10.1143/JPSJ.29.350}{J. Phys. Soc. Jpn. \textbf{29}, 350 (1970)}.
+\bibitem{GM}
+G. H. Golub and G. Meurant, \emph{Matrices, Moments and Quadrature with Applications} (Princeton University Press, Princeton, 2010).
 \bibitem{BGT}
 N. H. Bingham, C. M. Goldie, and J. L. Teugels, \emph{Regular Variation} (Cambridge University Press, Cambridge, 1987), Chap.~1.
 \bibitem{Qin}
@@ -432,6 +506,8 @@ For the limiting measure the derivative remainder after $N$ terms is
 Integrating with $y^N\le\exp[-N(1-y)]$ proves \eref{tail}. For $\ms>0$ sandwich $nc_n$ between the backward and forward averages over widths $\epsilon n$ and apply the partial-sum limit before sending $\epsilon\downarrow0$. This gives $nc_n\sim A\ms/\sqrt{\pi n}$. For $\ms=0$, $\sum_{n\le N}nc_n\le(1-1/N)^{1-N}e'(1-1/N)=o(\sqrt N)$ for $N>1$, and the backward average suffices. Use $a_n\sim(2\sqrt\pi n^{3/2})^{-1}$ and sum the tail for \eref{mag}.
 
 \smhead{5}{Extrapolation of the observables}
+On an open four-site square at $U=4t$, $A=2t$, exact diagonalization gives $E_0/t=-0.5256871208655$. The Gaussian errors at $N=64,256$ are $6.99\times10^{-4}t$ and $5.83\times10^{-9}t$.
+
 For $i\ge1$ the coefficient of $v^i$ in $\eev$ is $b_i=\sum_{j=\lceil i/2\rceil}^{i}(-1)^{i-j}2^{2j-i}\binom{j}{i-j}c_j$. Form $r_j=[v^j]R$ by two derivatives and multiplication by $-\sqrt{1-v}$. The normalized denominator $Q=1+\sum_{i=1}^{\ell}Q_iv^i$ and numerator $P$ solve
 \begin{equation}
  \sum_{i=1}^{\ell}r_{j-i}Q_i=-r_j\quad(\ell<j\le 2\ell),\qquad
@@ -532,12 +608,14 @@ In each row of Table S3 all leading principal minors of $H_1$ and $H_0-H_1$ are 
 \end{equation}
 All Bernstein coefficients on $[0,1]$ and all power coefficients after $s=1+u$ are positive. This checks the inequality also for $x\le0$. The rational integrand is convex. On the mesh $x_i=1-(1-i/96)^2$, its midpoint and trapezoid sums bound its integral from below and above. Add $-4+a+b/2$ to obtain Table S3.
 
-\par\medskip\noindent\textbf{TABLE S3.} Four positive measures at the same eight input coefficients. Endpoints are rounded outwards.
+\par\medskip\noindent\textbf{TABLE S3.} Six measures at the same eight moments. Energy intervals are rounded outwards.
 \begin{center}\small
 \begin{tabular*}{0.77\textwidth}{@{\extracolsep{\fill}}cccr@{}}
 \hline\hline
 $a$ & $w$ & $\ms=a/8$ & Interval for $E_{a,w}(1)$ \\
 \hline
+$0$ & $0$ & $0.00$ & $[-1.068153,-1.067682]$\\
+$0$ & $17/100$ & $0.00$ & $[-0.851349,-0.849393]$\\
 $4/5$ & $0$ & $0.10$ & $[-0.998941,-0.998609]$\\
 $4/5$ & $3/25$ & $0.10$ & $[-0.843238,-0.841851]$\\
 $56/25$ & $0$ & $0.28$ & $[-0.871898,-0.871809]$\\
@@ -551,7 +629,7 @@ $56/25$ & $1/100$ & $0.28$ & $[-0.858929,-0.858751]$\\
  \theta_a=\frac{E_\star-E_{a,0}(1)}{E_{a,w_+}(1)-E_{a,0}(1)},\qquad
  \widetilde E_a=(1-\theta_a) E_{a,0}+\theta_a E_{a,w_+}.
 \end{equation}
-The bounds give $0<\theta_a<1$ in both pairs. Both mixtures have $\widetilde E_a(1-p^2)=E_\star-ap-bp^{3/2}+O(p^2)$ with convergent expansions in $\sqrt p$, so $R(1^-)=3b/4$ for each. Any single estimate using only these common inputs has worst-case spin error at least $(0.28-0.10)/2=0.09$ over this class. This gives no lower bound on the error for the Hubbard Hamiltonian.
+The bounds give $0<\theta_a<1$ for all three pairs. Each mixture has $\widetilde E_a(1-p^2)=E_\star-ap-bp^{3/2}+O(p^2)$ with a convergent expansion in $\sqrt p$, hence $R(1^-)=3b/4$. Mixing $a=0$ with $a=56/25$ preserves the eight moments, $E_\star$, $b$ and the derivative bound while sweeping $\ms=a_{\rm eff}/8$ across $[0,0.28]$. Any estimate using just these common data has worst-case absolute error at least $0.14$ over this class. This gives no error floor for the Hamiltonian. The construction imposes no $\partial_U c_n$ data.
 
 \clearpage
 \smtop{Regularity at zero staggered field}
@@ -595,6 +673,106 @@ By Cauchy's formula on a contour around the cut, the small and large circles con
  E'(x)=\int_0^1\frac{\dd\rho(\lambda)}{1-\lambda x}.
 \end{equation}
 Here $\rho$ is the pushforward of $w(r)\,\dd r/(1+r)$ under $\lambda=1/(1+r)$ and has finite mass $F'(1)$. The same contour argument applies to both singular terms in \eref{sm:example}. The oscillation in \eref{sm:osc} shows why the real-axis energy ansatz and \eref{moments} require additional derivative control to justify a curvature limit. It makes no prediction of oscillations in the physical Hubbard model.
+\clearpage
+\smtop{What the staggered field measures}
+\smhead{10}{Field resolution and the kinetic contribution}
+\textit{A spin measurement along the path.}
+For $0<p<1$ write $s(p)=\langle M\rangle/(2V)$, $w=\langle W\rangle/V$, and $\mathcal D_p$ for the average double occupancy. The conventional energy per site is $E_p=e(1-p^2)+U/4=qw+U\mathcal D_p-2Ap s$. The derivative in \eref{fieldresp} holds for any minimizing state, since its variational energy touches the differentiable ground energy from above. Eliminating $w$ gives
+\begin{equation}
+ s=Z+\alpha\mathcal D_p,\qquad Z=(1-p^2)\mathcal S-\frac{p E_p}{2A},\qquad
+ \alpha=\frac{pU}{2A},\qquad
+ \max\{\mathcal S,Z\}\le s\le\frac{Z+\alpha/2}{1+\alpha}.
+ \label{sm:spin}
+\end{equation}
+Indeed $w\le0$ by evenness and concavity in the hopping. A doubly occupied or empty site carries no spin. At half filling the two fractions coincide, so $0\le\mathcal D_p\le1/2-s$. For $U=A=4t$, $p=0.30$, $E_p/t\in[-1.715,-1.707]$ together with the slope interval gives $s\in[0.415,0.436]$ using unrounded bounds. This is the induced spin at hopping $qt$, with no extrapolation to zero field.
+
+\par\medskip\noindent\textit{Resolving a small field.}
+For $N=2m$ let $D_N=\sum_i w_i/(1-\lambda_i x)$ use Gaussian nodes and weights for $\rho$ \cite{GM}. Fewer than $m$ support points give an exact rule. For $0<x<1$ put $g(\lambda)=(1-x\lambda)^{-1}$. If $\deg R\le m$ and $R(1/x)=1$, then $g(1-R^2)\le g$ is a polynomial of degree at most $N-1$. With $R$ proportional to the node polynomial its integral is $D_N$, proving the lower bound. Instead set $R=T_m(2\lambda-1)/T_m(2/x-1)$, where $T_m$ is the Chebyshev polynomial. Since $T_m(2/x-1)=\cosh(N\operatorname{artanh}p)$, positivity of the weights gives $D_N\ge\int g(1-R^2)\,\dd\rho\ge e'(x)\tanh^2(N\operatorname{artanh}p)$. Using $2pe'\le C$ and then $u=\operatorname{artanh}v$ gives
+\begin{equation}
+ 0\le\int_0^x [e'(y)-D_N(y)]\,\dd y
+ \le C\int_p^1\operatorname{sech}^2(N\operatorname{artanh}v)\,\dd v
+ \le\frac C N[1-\tanh(N\operatorname{artanh}p)] .
+ \label{sm:integrated}
+\end{equation}
+For tighter bands put $\mu_j=(j+1)c_{j+1}$. In the identity
+\begin{equation}
+ (1-x)e'(x)=\mu_0+x(\mu_1-\mu_0)-x^2\int_0^1\frac{\lambda(1-\lambda)}{1-x\lambda}\,\dd\rho ,
+ \label{sm:lobatto}
+\end{equation}
+the $(m-1)$-node lower rule for $\lambda(1-\lambda)\dd\rho$ gives a Gauss--Lobatto upper bound on $e'$ using the same moments. We take the tighter upper bound.
+Here $C=A$. At $x=1$ the error integral is $E_0-G_N$. For $U/t=4$, $N=8$, the variational upper bound in \eref{cert} is tighter than $G_8+A/8$. For the free band the eight-term sum and the four-node rule miss $-16t/\pi^2$ by $0.190t$ and $0.057t$, respectively. The eighth coefficient still suggests a spin of $0.212$.
+
+\par\medskip\noindent\textit{Reconstructing the figures.}
+Use the $[3/4]$ approximant to $\sum_{j=1}^8 j c_j x^{j-1}$ for $D_8$. Multiply the derivative bounds by $p/A$ and cap the result at $1/2$. Use $[0,1/2]$ at zero. For Fig.~\ref{fig:energy}(a) integrate $D_8$ by the midpoint and trapezoid sums of Sec.~S8 with mesh scaled by $1-p^2$, adding $-A$. Increase the upper sum by the error bound in \eref{sm:integrated}. Use both ends of the energy and slope intervals in \eref{sm:spin}. All bounds use rational arithmetic. The curves in Fig.~\ref{fig:response} are $p\,\widetilde E'_a(1-p^2)/A$ from Sec.~S8 with $a=0,56/25$. Numerical integration sets their mixture weights for display. Table S3 establishes existence independently.
+
+\setcounter{figure}{0}
+\renewcommand{\thefigure}{S\arabic{figure}}
+\providecommand{\theHfigure}{}
+\renewcommand{\theHfigure}{supp.\arabic{figure}}
+\begin{figure}[!ht]
+\noindent\begin{minipage}[t]{.488\textwidth}
+\centering{\small (a) Finite staggered field, $U=4t$}\par\smallskip
+\begin{tikzpicture}
+\begin{axis}[letter,width=\linewidth,height=5.05cm,xmin=.20,xmax=.40,ymin=.34,ymax=.46,
+xtick={.2,.25,.3,.35,.4},ytick={.34,.36,.38,.4,.42,.44,.46},
+xlabel={Staggered field fraction $p$},ylabel={Spin per site},clip=false]
+\addplot[name path=loResp,navy,line width=.7pt,no marks] coordinates {
+ (0.2000,0.35021680)(0.2100,0.35586280)(0.2200,0.36088850)(0.2300,0.36536372)(0.2400,0.36935179)
+ (0.2500,0.37290975)(0.2600,0.37608864)(0.2700,0.37893391)(0.2800,0.38148585)(0.2900,0.38378008)
+ (0.3000,0.38584794)(0.3100,0.38771697)(0.3200,0.38941132)(0.3300,0.39095210)(0.3400,0.39235778)
+ (0.3500,0.39364444)(0.3600,0.39482614)(0.3700,0.39591510)(0.3800,0.39692198)(0.3900,0.39785605)
+ (0.4000,0.39872539)};
+\addplot[name path=hiResp,navy,line width=.7pt,no marks] coordinates {
+ (0.2000,0.40886274)(0.2100,0.40566903)(0.2200,0.40315488)(0.2300,0.40120134)(0.2400,0.39971078)
+ (0.2500,0.39860269)(0.2600,0.39781041)(0.2700,0.39727855)(0.2800,0.39696098)(0.2900,0.39681923)
+ (0.3000,0.39682112)(0.3100,0.39693977)(0.3200,0.39715269)(0.3300,0.39744106)(0.3400,0.39778915)
+ (0.3500,0.39818384)(0.3600,0.39861419)(0.3700,0.39907108)(0.3800,0.39954695)(0.3900,0.40003557)
+ (0.4000,0.40053177)};
+\addplot[draw=none,fill=navy,fill opacity=.18,forget plot] fill between[of=loResp and hiResp];
+\addplot[name path=loM,brick,line width=.7pt,densely dashed,no marks] coordinates {
+ (0.2000,0.37070696)(0.2100,0.37728153)(0.2200,0.38322184)(0.2300,0.38859925)(0.2400,0.39347855)
+ (0.2500,0.39791808)(0.2600,0.40197010)(0.2700,0.40568110)(0.2800,0.40909232)(0.2900,0.41224015)
+ (0.3000,0.41515662)(0.3100,0.41786986)(0.3200,0.42040447)(0.3300,0.42278199)(0.3400,0.42502116)
+ (0.3500,0.42713837)(0.3600,0.42914785)(0.3700,0.43106199)(0.3800,0.43289157)(0.3900,0.43464596)
+ (0.4000,0.43633330)};
+\addplot[name path=hiM,brick,line width=.7pt,densely dashed,no marks] coordinates {
+ (0.2000,0.43450167)(0.2100,0.43279294)(0.2200,0.43170745)(0.2300,0.43112948)(0.2400,0.43096455)
+ (0.2500,0.43113516)(0.2600,0.43157753)(0.2700,0.43223903)(0.2800,0.43307616)(0.2900,0.43405293)
+ (0.3000,0.43513952)(0.3100,0.43631126)(0.3200,0.43754773)(0.3300,0.43883206)(0.3400,0.44015035)
+ (0.3500,0.44149116)(0.3600,0.44284510)(0.3700,0.44420452)(0.3800,0.44556322)(0.3900,0.44691617)
+ (0.4000,0.44825937)};
+\addplot[draw=none,fill=brick,fill opacity=.24,forget plot] fill between[of=loM and hiM];
+\node[anchor=west,font=\footnotesize,text=brick,inner sep=1pt] at (axis cs:.222,.446) {Spin $s(p)$};
+\node[anchor=west,font=\footnotesize,text=navy,inner sep=1pt] at (axis cs:.269,.362) {Slope $\mathcal S(p)$};
+\draw[navy,thin] (axis cs:.315,.372)--(axis cs:.325,.389);
+\draw[brick,thin] (axis cs:.276,.443)--(axis cs:.289,.433);
+\end{axis}
+\end{tikzpicture}
+\end{minipage}\hfill
+\begin{minipage}[t]{.488\textwidth}
+\centering{\small (b) Zero field, comparison with AFQMC}\par\smallskip
+\begin{tikzpicture}
+\begin{semilogyaxis}[letter,width=\linewidth,height=5.05cm,xmin=1.55,xmax=8.45,
+ymin=.139,ymax=230,xtick={2,4,6,8},ytick={.2,.5,1,2,5,10,20,50,100},
+yticklabels={$0.2$,$0.5$,$1$,$2$,$5$,$10$,$20$,$50$,$100$},
+xlabel={$U/t$},ylabel={$10^3 |E_{\rm est}-E_{\rm MC}|/t$},
+legend style={at={(.069,.993)},anchor=north west,font=\footnotesize,
+draw=none,fill=white,row sep=.45pt,inner sep=1pt}]
+\addplot[brick,densely dashed,mark=triangle*,mark size=2.5pt,mark options={solid}] coordinates {
+ (2,13.42006575)(4,6.21435558)(6,47.43602415)(8,10.90044340)};
+\addlegendentry{Direct \pade}
+\addplot[teal,dashdotted,mark=square,mark size=2.55pt,mark options={solid,fill=white}] coordinates {
+ (2,1.83628805)(4,0.83480570)(6,2.62185395)(8,6.30530667)};
+\addlegendentry{Curvature, $N=6$}
+\addplot[navy,mark=*,mark size=1.8pt] coordinates {
+ (2,0.78350087)(4,0.85204817)(6,0.23734150)(8,3.74575700)};
+\addlegendentry{Curvature, $N=8$}
+\end{semilogyaxis}
+\end{tikzpicture}
+\end{minipage}
+\caption{(a) The hopping contribution separates the path slope (solid boundaries) from the induced staggered spin (dashed boundaries). Both intervals use the same eight coefficients. (b) Absolute energy differences from the central simulation values \cite{Qin}. At $U/t=4$ the two curvature estimates almost coincide. At $U/t=6$ the eighth-order difference falls below the reported Monte Carlo uncertainty of $0.0003t$.}
+\label{fig:energy}
+\end{figure}
 \end{document}
 
 % Machine-readable inputs for the Letter. These comments are not typeset.

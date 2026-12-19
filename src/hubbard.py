@@ -15,8 +15,25 @@ from pathlib import Path
 
 import mpmath as mp
 import numpy as np
-from finite import coefficients, gauss, hubbard
-from hubbard_bounds import estimator_intervals, kernel, moment_examples, outward, sign_certificate
+from finite import (
+    coefficients,
+    field_factor,
+    field_grid,
+    gauss,
+    hubbard,
+    outward,
+    pade,
+    polyval,
+    response_enclosure,
+)
+from hubbard_bounds import (
+    completion_kernel,
+    estimator_intervals,
+    integrals,
+    kernel,
+    moment_examples,
+    sign_certificate,
+)
 from scipy.linalg import eigh
 
 HERE = Path(__file__).resolve().parent
@@ -87,39 +104,6 @@ def curvature(c):
     b = compose(c)
     d = [(j + 2) * (j + 1) * b[j + 2] for j in range(len(b) - 2)]
     return [-d[i] + sum(a(k) * d[i - k] for k in range(1, i + 1)) for i in range(len(d))]
-
-
-def solve(M, y):
-    """Small exact linear solve, entries in Q."""
-    n = len(y)
-    z = [row[:] + [v] for row, v in zip(M, y)]
-    for i in range(n):
-        j = next(j for j in range(i, n) if z[j][i])
-        z[i], z[j] = z[j], z[i]
-        z[i] = [v / z[i][i] for v in z[i]]
-        for j in range(n):
-            if i != j:
-                z[j] = [v - z[j][i] * w for v, w in zip(z[j], z[i])]
-    return [row[-1] for row in z]
-
-
-def coeff(p, q, k):
-    return sum(p[k - j] * q[j] for j in range(max(0, k + 1 - len(p)), min(k + 1, len(q))))
-
-
-def pade(c, L, M, dc=None):
-    """P/Q and (optionally) dP/dU and dQ/dU. Q(0)=1."""
-    ks = list(range(L + 1, L + M + 1))
-    mat = [[c[k - j] if k >= j else F(0) for j in range(1, M + 1)] for k in ks]
-    q = [F(1)] + solve(mat, [-c[k] for k in ks])
-    p = [coeff(c, q, k) for k in range(L + 1)]
-    assert all(coeff(c, q, k) == 0 for k in ks)
-    if dc is None:
-        return p, q
-    dq = [F(0)] + solve(mat, [-coeff(dc, q, k) for k in ks])
-    dp = [coeff(dc, q, k) + coeff(c, dq, k) for k in range(L + 1)]
-    assert all(coeff(dc, q, k) + coeff(c, dq, k) == 0 for k in ks)
-    return p, q, dp, dq
 
 
 def sturm(q):
@@ -199,13 +183,6 @@ def direct(c, u):
     raise ArithmeticError("All Padé fits have poles.")
 
 
-def evaluate(p, z):
-    y = F(0)
-    for a0 in p[::-1]:
-        y = y * z + a0
-    return y
-
-
 # Certified energy bounds (S6)
 # ─────────────────────────────
 
@@ -226,7 +203,7 @@ def lower_energy(c, steps=512):
     for j in range(1, steps + 1):
         z1 = 1 - F((steps - j) ** 2, steps**2)
         z = (z1 + z0) / 2
-        term = (z1 - z0) * evaluate(p, z) / evaluate(q, z)
+        term = (z1 - z0) * polyval(p, z) / polyval(q, z)
         result += F((10**16 * term) // 1, 10**16)
         z0 = z1
     return result
@@ -278,6 +255,76 @@ def save(dest, filename, head, rows):
         w.writerow(head.split(","))
         for row in rows:
             w.writerow([mp.nstr(x, 18) if isinstance(x, mp.mpf) else x for x in row])
+
+
+def examples_at_energy(c, examples, target):
+    """Plot two S8 mixtures. Only their display uses numerical quadrature."""
+    curves = []
+    b = F(1, 10)
+    for a in (F(0), F(56, 25)):
+        pair = []
+        for a0, b0, w, _, _, _, low, high, *_ in examples:
+            if a != a0:
+                continue
+            assert b == b0
+            P, Q, _ = completion_kernel(c, a, b, w)
+            num, den = poly(P), poly(Q)
+            energy = scalar(-4 + a + b / 2) + mp.quad(
+                lambda x: num(x) / den(x), [0, mp.mpf(".9"), mp.mpf(".99"), 1]
+            )
+            assert mp.mpf(low) < energy < mp.mpf(high)
+            pair.append((energy, num, den))
+        (e0, n0, d0), (e1, n1, d1) = pair
+        weight = (target - e0) / (e1 - e0)
+        assert 0 < weight < 1
+        curves.append((scalar(a), scalar(b), weight, n0, d0, n1, d1))
+
+    def slopes(p):
+        s, x = mp.sqrt(p), 1 - p**2
+        for a, b, w, n0, d0, n1, d1 in curves:
+            regular = (1 - w) * n0(x) / d0(x) + w * n1(x) / d1(x)
+            yield a / 8 + b * s * (3 + 2 * s) / (16 * (1 + s) ** 2) + p * regular / 4
+
+    return slopes
+
+
+def field_response(dest, c, examples):
+    """U=A=4, t=1. The spin bounds use only c[1:9] at this coupling."""
+    bounds = response_enclosure(c, A)
+    slopes = examples_at_energy(c[1:], examples, mp.mpf("-0.860"))
+    N = len(c) - 1
+    P, Q, _ = kernel([j * c[j] for j in range(1, N + 1)])
+    rows = []
+    for label, p in field_grid(4000):
+        lo, hi = (z / 2 for z in bounds(p))
+        x = 1 - p**2
+        # E=e+U/4. The integrated relative error up to x is bounded by
+        # A/N times (1-tanh(N atanh(p))). The two sums enclose the quadrature.
+        gl, gu = integrals(P, Q, 96, upper=x)
+        el = gl - A
+        eh = gu - A + F(A, N) * (1 - field_factor(p, N))
+        # s = x S - p E/(2A) + alpha D, 0 <= D <= 1/2 - s.
+        alpha = p / 2  # U=A
+        spin_lo = max(lo, x * lo - p * eh / (2 * A))
+        spin_hi = min(F(1, 2), (x * hi - p * el / (2 * A) + alpha / 2) / (1 + alpha))
+        assert lo <= spin_lo <= spin_hi <= F(1, 2)
+        curves = tuple(slopes(scalar(p)))
+        assert all(scalar(lo) <= v <= scalar(hi) for v in curves)
+        rows.append(
+            [
+                label,
+                *outward((lo, hi), 10),
+                *outward((spin_lo, spin_hi), 10),
+                *outward((el, eh), 10),
+                *(mp.nstr(v, 12) for v in curves),
+            ]
+        )
+    save(
+        dest,
+        "field_response.csv",
+        "p,S_lo,S_hi,spin_lo,spin_hi,E_lo,E_hi,example_0,example_028",
+        rows,
+    )
 
 
 def run(dest, checks=False):
@@ -347,6 +394,7 @@ def run(dest, checks=False):
         shifts.append([u] + [1000 * abs(v - ref) for v in (value, low[0], high[0])])
         if u == 4:
             examples = list(moment_examples(c[1:]))
+            field_response(dest, c, examples)
             assert mp.mpf("-0.8718") <= high[0] <= mp.mpf("-0.8590")
             save(
                 dest,
@@ -361,7 +409,14 @@ def run(dest, checks=False):
                 s = sum(c[: N + 1]) + 1
                 g = gauss(c[: N + 1]) + 1
                 lower = e_min if N == 8 else lower_energy(c[: N + 1])
-                bounds.append([N, scalar(s), g, scalar(lower), scalar(upper4)])
+                free = read_coefficients(0)[0][: N + 1]
+                exact = -16 / mp.pi**2
+                free_sum = exact - scalar(sum(free))
+                free_gauss = exact - gauss(free)
+                assert 0 < free_gauss < free_sum and free_gauss <= A / N
+                bounds.append(
+                    [N, scalar(s), g, scalar(lower), scalar(upper4), free_sum, free_gauss]
+                )
                 print(f"  N={N}    partial {float(s): .9f}     Gauss {float(g): .9f}")
     d_bounds = occupancy_bounds(read_coefficients(8)[0], upper4)
     save(
@@ -379,7 +434,12 @@ def run(dest, checks=False):
         enclosures,
     )
     save(dest, "weak_sign.csv", "U,twice_c1,integral_lower,m8_upper", signs)
-    save(dest, "bounds.csv", "N,partial,Gaussian,certified_lower,Slater_upper", bounds)
+    save(
+        dest,
+        "bounds.csv",
+        "N,partial,Gaussian,certified_lower,Slater_upper,free_sum_error,free_gauss_error",
+        bounds,
+    )
     save(dest, "coefficients_normalized.csv", "n,m0,m2,m4,m6,m8", ratio)
     save(
         dest,

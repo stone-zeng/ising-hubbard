@@ -8,6 +8,8 @@ from fractions import Fraction as F
 from itertools import pairwise
 from math import comb
 
+from finite import outward
+
 
 def add(p, q):
     return [
@@ -59,18 +61,6 @@ def quotient(a, b):
     return t
 
 
-def outward(band, digits):
-    """Two decimal strings, with rounding away from the interval."""
-
-    def fixed(x):
-        a, b = divmod(abs(x), 10**digits)
-        return ("-" if x < 0 else "") + str(a) + "." + str(b).zfill(digits)
-
-    lo, hi = band
-    assert lo <= hi
-    return fixed(lo * 10**digits // 1), fixed(-((-hi) * 10**digits // 1))
-
-
 # Equal-order data, different endpoint slopes (Hubbard Supplemental Material)
 def power(theta):
     """The first eight coefficients of d/dx [1-(1-x)^theta]."""
@@ -114,7 +104,7 @@ def kernel(r):
     return p, q, min(minors)
 
 
-def integrals(p, q, n, scale=10**14):
+def integrals(p, q, n, scale=10**14, upper=F(1)):
     """Bound the integral of the convex resolvent by midpoint and trapezoid sums."""
 
     def fn(x):
@@ -124,7 +114,7 @@ def integrals(p, q, n, scale=10**14):
     u = F(0)
     fu = fn(u)
     for j in range(1, n + 1):
-        v = 1 - F((n - j) ** 2, n * n)
+        v = upper * (1 - F((n - j) ** 2, n * n))
         fv = fn(v)
         lo += (scale * (v - u) * fn((u + v) / 2)) // 1
         hi -= (-scale * (v - u) * (fu + fv) / 2) // 1
@@ -132,7 +122,7 @@ def integrals(p, q, n, scale=10**14):
     return F(lo, scale), F(hi, scale)
 
 
-def completion(c, a, b, w, n=96):
+def completion_kernel(c, a, b, w):
     """Match a given eight-term series within the positive-moment class."""
     xi = F(199, 200)
     r = [
@@ -143,6 +133,11 @@ def completion(c, a, b, w, n=96):
     # Include the fifth, fixed pole.
     P = add(mul(p, [1, -xi]), mul([w], q))
     Q = mul(q, [1, -xi])
+    return P, Q, minor
+
+
+def completion(c, a, b, w, n=96):
+    P, Q, minor = completion_kernel(c, a, b, w)
     # Certify 2 sqrt(1-x) e'(x) <= 4 for x=1-s^4.
     x = [1, 0, 0, 0, -1]
     poly = add(
@@ -159,10 +154,10 @@ def completion(c, a, b, w, n=96):
 
 
 def moment_examples(c):
-    """At U=4 the same endpoint can be achieved at both prescribed slopes."""
+    """At U=4 the same endpoint can be achieved at each prescribed slope."""
     assert len(c) == 8 and c[0] == F(5, 3)
     b = F(1, 10)
-    for a, w in [(F(4, 5), F(3, 25)), (F(56, 25), F(1, 100))]:
+    for a, w in [(F(0), F(17, 100)), (F(4, 5), F(3, 25)), (F(56, 25), F(1, 100))]:
         ends = []
         for w0 in (F(0), w):
             band, minor, margin = completion(c, a, b, w0)

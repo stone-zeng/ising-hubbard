@@ -2,7 +2,7 @@
 
 The Padé reversion, direct exponent estimates and nonlinear-response analysis
 below use the same archived coefficients. Published benchmarks enter at the
-comparison stage. See the Ising Supplemental Material, Sections S1–S6.
+comparison stage. See the Ising Supplemental Material, Sections S1–S6 and S10.
 """
 
 import argparse
@@ -16,6 +16,7 @@ from statistics import median
 import mpmath as mp
 import numpy as np
 from finite import coefficients, gauss, ising, real, rectangle, taylor
+from finite import field_grid, outward, response_enclosure, root_bound
 from ising_cn import DATA, c, independent_checks, interpolate
 from ising_cn import a as binomial_weight
 
@@ -596,6 +597,24 @@ def threshold(out):
     save(out, "threshold", "n,k,g,four_Y_n,minus_sqrt3,exact_sign", rows)
 
 
+def torque(out):
+    """Torque and longitudinal polarization at fixed total field, N=10."""
+    curves = [response_enclosure([v / g for _, v in table(f"path{g}")], 1) for g in (2, 5)]
+    rows = []
+    for label, p in field_grid(5000):
+        row = [label]
+        for curve in curves:
+            lo, hi = curve(p)
+            # T/q = m_z - (p/q)m_x and m_z^2 + m_x^2 <= 1.
+            x = 1 - p**2
+            mz_hi = min(F(1), x * hi + p * root_bound(1 - x * hi**2, True))
+            # Work per angle is q B. Round the square roots outwards.
+            band = (root_bound((1 - p**2) * lo**2, False), root_bound((1 - p**2) * hi**2, True))
+            row.extend((*outward(band, 10), *outward((lo, mz_hi), 10)))
+        rows.append(row)
+    save(out, "figure1", "p,T2_lo,T2_hi,mz2_lo,mz2_hi,T5_lo,T5_hi,mz5_lo,mz5_hi", rows)
+
+
 def inputs(out, gstar):
     columns = []
     for label, units in (("path2", 2), ("critical_path", 1), ("path5", 5)):
@@ -605,7 +624,7 @@ def inputs(out, gstar):
         else:
             assert all(c(n, F(1, units)) == energy[n] for n in range(1, 9))
         columns.append([real(energy[n] / binomial_weight(n)) for n in range(1, 11)])
-    save(out, "figure1", "n,g2,gstar,g5", [(n, *r) for n, r in enumerate(zip(*columns), 1)])
+    save(out, "figureS1", "n,g2,gstar,g5", [(n, *r) for n, r in enumerate(zip(*columns), 1)])
     assert all(b == 3 * c(int(j), "1/3") for j, b in table("rotation_g3")[1:])
 
 
@@ -686,6 +705,7 @@ def run(out, checks=False):
     ratio = {r[0]: r[2] for r in ratios}
     gstar = ratio[16]
     inputs(out, gstar)
+    torque(out)
     save(out, "weak_poles", "n,L,M,pole_index,g,residue,status", all_poles(mag, False))
 
     qmc = mp.mpf("3.044330")  # Huang et al. Used only for the vertical origin of Fig. 2.

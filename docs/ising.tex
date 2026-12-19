@@ -2,7 +2,7 @@
 % Standalone REVTeX 4.2 Letter. Run pdflatex twice or latexmk -pdf.
 % The plots and bibliography are embedded. No external data files are read.
 % Supplemental Material follows the references. Input series are included as comments after \end{document}.
-\documentclass[aps,prl,reprint,amsmath,groupedaddress,nofootinbib]{revtex4-2}
+\documentclass[aps,prl,reprint,floatfix,amsmath,groupedaddress,nofootinbib]{revtex4-2}
 \usepackage[T1]{fontenc}
 \usepackage{newtxtext,newtxmath}
 \usepackage{microtype}
@@ -10,6 +10,7 @@
 \usepackage{xcolor}
 \usepackage{pgfplots}
 \pgfplotsset{compat=1.18}
+\usepgfplotslibrary{fillbetween}
 \definecolor{navy}{HTML}{184D77}
 \definecolor{brick}{HTML}{B4441D}
 \definecolor{teal}{HTML}{00766A}
@@ -44,13 +45,13 @@
 \noaffiliation
 \date{2026-12-19}
 \begin{abstract}
-We derive a convergent expansion for the ground-state energy of the square-lattice transverse-field Ising model by rotating a field of fixed magnitude. The expansion reaches zero longitudinal field on both sides of the transition and at criticality. Its coefficients are rational functions of $J/\Gamma$ and, weighted by their order, form a positive moment sequence. Their asymptotic amplitude yields the spontaneous magnetization and a limiting formula for the critical field. Independent finite-region inequalities give $2.778<\Gamma_{\rm c}/J<3.3154$. At finite order, continuation of the susceptibility and gap series gives $\Gamma_{\rm c}/J\simeq3.044$. Eliminating the coupling between these observables yields $\gamma/(z\nu)\simeq1.963$. We quantify how the other exponent estimates change with the assumed critical field and the continuation variable.
+Rotating a field at fixed magnitude probes the competition between exchange and spin alignment in the square-lattice transverse-field Ising model. We express the ground-state energy as a convergent series whose weighted coefficients are positive moments. With $N$ coefficients we bound the restoring torque at finite tilt and the energy per spin at zero longitudinal field, with an energy error at most $\Gamma/N$ for even $N$. The limiting torque yields the spontaneous magnetization and a criterion for the critical field. Finite-region inequalities give $2.778<\Gamma_{\rm c}/J<3.3154$. Continuation of the susceptibility and gap series gives $\Gamma_{\rm c}/J\simeq3.044$ and $\gamma/(z\nu)\simeq1.963$.
 \end{abstract}
 \maketitle
 
-In a transverse field, the square-lattice Ising ferromagnet undergoes a zero-temperature transition at a field known accurately from series expansions and quantum Monte Carlo simulations \cite{He,Huang}. Its critical exponents belong to the three-dimensional Ising universality class \cite{Suzuki,Hasenbusch,Chang}, while the critical field depends on the lattice. An expansion about either phase encounters a singularity at the transition. Can a single convergent expansion describe both phases and identify which one the system occupies?
+The square-lattice Ising ferromagnet loses its longitudinal moment at a transverse field known accurately from simulations and series \cite{He,Huang}. The critical exponents belong to the three-dimensional Ising universality class \cite{Suzuki,Hasenbusch,Chang}. Can one follow the approach to zero longitudinal field on both sides of the transition with the same expansion?
 
-The classical Ising pressure can be expressed through moments of Lee--Yang zeros \cite{LeeYang,Moussa}. A recent arithmetic construction for the three-dimensional pressure \cite{Li} and a study of its differential equations \cite{LiDiff} motivate the question for quantum spins. The quantum-to-classical mapping involves an anisotropic limit in imaginary time \cite{Suzuki}. Here we establish the required zero exclusion directly for the rotating quantum field. The proof starts from the finite-volume trace.
+Moussa \cite{Moussa} expressed the classical pressure through moments of Lee--Yang zeros \cite{LeeYang}. The simple cubic series in Ref.~\cite{Li} has the same coefficients (Sec.~S10). Its endpoint analysis, magnetization criterion and nonlinear response motivate our study, along with Ref.~\cite{LiDiff}. Here the field direction varies in a quantum Hamiltonian. We relate its complex zeros to the real torque, and use the moments to bound the magnetization at finite tilt.
 
 \lead{Field rotation}
 Let $J>0$ be the nearest-neighbor exchange on the square lattice and $\Gamma>0$ the field magnitude. We use Pauli matrices $X_i,Z_i$, count each bond once, and set $g=\Gamma/J$ and $k=1/g$. In units of $\Gamma$ the Hamiltonian is
@@ -70,7 +71,7 @@ The first two coefficients are
  c_2(k)&=\frac{k^2(15+52k+48k^2)}{2(1+4k)^3(1+3k)} .
  \label{first}
 \end{align}
-For independent spins the rotation costs no energy. In fact $c_n(k)=O(k^n)$ as $k\to0$, as we show below.
+Below we show that $c_n(k)=O(k^n)$ as $k\to0$.
 
 \lead{Coefficients from closed walks}
 Let $\mathcal W_m$ consist of ordered sequences of $2m$ spin flips with the first flip at the origin, with each site flipped an even number of times and the set of visited sites connected. Consecutive flips need not be neighbors. Let $S_j$ be the set of down spins after $j$ flips, $S_0=\varnothing$, and let $r$ count visits to $\varnothing$ for $0\le j<2m$. The diagonal energy cost of $S$ is $D_S=2p|S|+2k|\partial S|$, where $\partial S$ is the set of bonds leaving $S$. Setting $a_n=\binom{2n}{n}/[4^n(2n-1)]$, we obtain
@@ -83,7 +84,7 @@ Let $\mathcal W_m$ consist of ordered sequences of $2m$ spin flips with the firs
 \end{equation}
 Brackets extract Taylor coefficients at zero. Each walk visits at most $m$ sites, so the sum is finite. The only possible poles in $k$ are at $-|S|/|\partial S|$.
 
-To see the weight in \eref{walk}, first treat $p$ and $q$ independently on a large torus. Subtract the all-up diagonal energy and put $G=(\zeta-D)^{-1}$ and $T=\sum_i X_i$. On a contour enclosing only the unperturbed ground level, integration by parts gives the energy shift as $-\oint\log\det(1+qGT)\,\dd\zeta/(2\pi i)$. The coefficient of $q^{2m}$ is the residue at zero of $\tr[(GT)^{2m}]/(2m)$. Cyclic averaging roots a walk at an empty configuration with weight $1/r$, and its $r$ empty visits supply $\zeta^{-r}$. Assigning independent flip amplitudes to the sites shows that disconnected supports cancel, since their energies add. Translation invariance fixes the first flip at the origin per unit volume. Restoring $p=\sqrt{1-x}$ and $q^2=x$ gives \eref{walk}, including the term $a_n$ from $-p$.
+At fixed $p$ subtract the all-up energy and set $G=(\zeta-D)^{-1}$, $T=\sum_iX_i$. On a contour about zero the energy shift is $-\oint\log\det(1+qGT)\,\dd\zeta/(2\pi i)$. At order $q^{2m}$ this takes the residue of $\tr[(GT)^{2m}]/(2m)$. Cyclic averaging roots the walk at an empty configuration with weight $1/r$. The $r$ empty visits supply $\zeta^{-r}$. Independent site amplitudes and energy additivity cancel disconnected supports. Translation fixes the first flip at the origin per site. Expanding $-p$ supplies $a_n$.
 
 \lead{Positivity and convergence}
 The key property is a positive measure $\rho_k$ on $[0,1]$ such that
@@ -91,7 +92,7 @@ The key property is a positive measure $\rho_k$ on $[0,1]$ such that
  n c_n(k)=\int_0^1 \lambda^{n-1}\dd\rho_k(\lambda).
  \label{moment}
 \end{equation}
-The usual Lee--Yang argument needs care because the transverse field also varies. On a torus of $V$ sites at dimensionless inverse temperature $b$, the trace $\mathcal Z=\tr\exp(-b\mathcal H)$ is even separately in $p$ and $q$ by spin rotations. It is entire in $x$ and grows at most as $\exp[C(1+\sqrt{|x|})]$.
+We specialize quantum Lee--Yang methods \cite{FR,Wei} to a rotation with two complex field components. On a torus of $V$ sites at dimensionless inverse temperature $b$, the trace $\mathcal Z=\tr\exp(-b\mathcal H)$ is even separately in $p$ and $q$ by spin rotations. It is entire in $x$ and grows at most as $\exp[C(1+\sqrt{|x|})]$.
 
 Work first in the $q$ plane cut along $(-\infty,-1]\cup[1,\infty)$, choosing $\operatorname{Re}p>0$. Since $p^2+q^2=1$, $|\operatorname{Im}q|<\operatorname{Re}p$. Thus $L=pZ+qX$ satisfies $L^\dagger Z+ZL>0$. For $\epsilon>0$, $W=\exp(\epsilon L)$ obeys $W^\dagger ZW>Z$, so $(1,u)W(1,v)^{\mathsf T}\ne0$ if $|u|,|v|<1$. The spatial bond polynomial $1+\ee^{-2\epsilon k}(u+v)+uv$ has the same property. Asano contraction \cite{Asano} identifies the spin labels on each Trotter vertex. Hurwitz's theorem applies first as the remaining variables approach one and again in the Trotter limit (Supplemental Material, Sec.~S2). Evenness in $q$ then gives nonvanishing off $[1,\infty)$ in $x$.
 
@@ -104,31 +105,116 @@ Positivity at $x=1$ then implies that all zeros $x_j$ lie on $(1,\infty)$. Hadam
 \end{equation}
 This bound is uniform in $k$. Continuity at $x=1$ follows by bounding the norm of the field change per site.
 
-The moment representation also accelerates evaluation. Integrating \eref{moment} gives the energy increment as the $\rho_k$ integral of $-\log(1-\lambda)/\lambda$. On an open $2\times2$ plaquette with $g=3$, exact diagonalization gives $E_0/(4J)=-3.086696060364$. With 32 coefficients, the absolute error in these units falls from $1.45\times10^{-4}$ for direct summation to $1.48\times10^{-12}$ for 16-node Gaussian quadrature.
+\lead{Torque and field resolution}
+Set $p=\cos\phi$, $q=\sin\phi$. The field rotates from $Z$ towards $X$ at fixed one-spin splitting $2\Gamma$. Write $m_z,m_x$ for the mean Pauli components. The work per radian against the magnetic torque, per spin in units of $\Gamma$, is
+\begin{equation}
+ \mathcal T=\partial_\phi e=q m_z-pm_x=2pq\,\partial_x e .
+ \label{torque}
+\end{equation}
+It vanishes for independent spins. Exchange favors the easy axis, so a spin component perpendicular to the field develops. For $p\ll1$, the weight $x^n=(1-p^2)^n$ suppresses orders beyond $n\sim p^{-2}$.
+
+Can a short series resolve that tilt? For $N=2m$, let $D_N(x)$ be the $m$-node Gaussian approximation to $\partial_x e=\int(1-\lambda x)^{-1}\dd\rho_k$. Its nodes and weights use just $c_1,\ldots,c_N$. For $0<p<1$ we obtain (Sec.~S10)
+\begin{align}
+ D_N(x)&\le\partial_x e\le
+ \frac{D_N(x)}{\tanh^2(N\operatorname{artanh}p)},\nonumber\\
+ 0&\le e(k,1)-e(k,0)-\int_0^1D_N(x)\,\dd x\le\frac1N .
+ \label{resolve}
+\end{align}
+Thus a fixed relative accuracy is guaranteed down to $p$ of order $1/N$. The corresponding direct tail bound requires $p$ of order $1/\sqrt N$. With the further Gauss--Lobatto bound (Sec.~S10), ten coefficients separate the torques even at $p=0.05$. For $g=2$ we find $\mathcal T>0.384$ and for $g=5$, $\mathcal T<0.343$ (Fig.~\ref{fig:torque}). At $p=0.20$, allowing for $m_x$ gives $m_z\in[0.770,0.911]$ and $[0.321,0.513]$, respectively. The finite-order bands widen near $p=0$.
 
 \begin{figure}[t]
 \centering
 \begin{tikzpicture}
-\begin{axis}[letter,xmin=.7,xmax=12.1,ymin=.22,ymax=.91,
-xtick={1,2,3,4,5,6,7,8,9,10},ytick={.3,.4,.5,.6,.7,.8,.9},
-xlabel={Order $n$},ylabel={$c_n(k)/a_n$},
+\begin{axis}[letter,height=5.90cm,xmin=0,xmax=.50,ymin=0,ymax=1,
+xtick={0,.05,.1,.2,.3,.4,.5},xticklabel style={/pgf/number format/fixed},
+ytick={0,.2,.4,.6,.8,1},
+xlabel={Longitudinal field fraction $p=h_z/\Gamma$},
+ylabel={Restoring torque $\mathcal T$},
 clip=false]
-\addplot[navy,mark=*,mark options={solid}] coordinates {
- (1,0.66666667)(2,0.78518519)(3,0.81175779)(4,0.82305454)(5,0.82918880)
- (6,0.83299213)(7,0.83555646)(8,0.83738866)(9,0.83875476)(10,0.83980720)};
-\addplot[teal,mark=square*,dashed,mark options={solid}] coordinates {
- (1,0.56784483)(2,0.65377992)(3,0.66439539)(4,0.66434006)(5,0.66148250)
- (6,0.65778178)(7,0.65388244)(8,0.65002597)(9,0.64630598)(10,0.64275575)};
-\addplot[brick,mark=triangle*,mark size=2.3pt,densely dotted,mark options={solid}] coordinates {
- (1,0.44444444)(2,0.46844993)(3,0.44304960)(4,0.41604406)(5,0.39133998)
- (6,0.36918223)(7,0.34928236)(8,0.33130635)(9,0.31496328)(10,0.30001454)};
-\node[anchor=west,fill=white,inner sep=1.2pt,font=\footnotesize,text=navy] at (axis cs:10.23,.84) {$g=2$};
-\node[anchor=west,fill=white,inner sep=1.2pt,font=\footnotesize,text=teal] at (axis cs:10.23,.643) {$g_\star$};
-\node[anchor=west,fill=white,inner sep=1.2pt,font=\footnotesize,text=brick] at (axis cs:10.23,.30) {$g=5$};
+\addplot[name path=lowA,navy,line width=.80pt,mark=*,mark indices={24},mark size=1.3pt] coordinates {
+ (0.0000,0.00000000)(0.0001,0.00083778)(0.0004,0.00335110)(0.0010,0.00837750)(0.0025,0.02093982)
+ (0.0050,0.04185151)(0.0075,0.06270705)(0.0100,0.08347874)(0.0125,0.10413928)(0.0150,0.12466196)
+ (0.0175,0.14502073)(0.0200,0.16519037)(0.0225,0.18514657)(0.0250,0.20486606)(0.0275,0.22432670)
+ (0.0300,0.24350752)(0.0325,0.26238886)(0.0350,0.28095238)(0.0375,0.29918111)(0.0400,0.31705952)
+ (0.0425,0.33457350)(0.0450,0.35171042)(0.0475,0.36845907)(0.0500,0.38480972)(0.0525,0.40075404)
+ (0.0550,0.41628512)(0.0575,0.43139741)(0.0600,0.44608667)(0.0625,0.46034996)(0.0650,0.47418553)
+ (0.0675,0.48759282)(0.0700,0.50057233)(0.0725,0.51312564)(0.0750,0.52525526)(0.0775,0.53696460)
+ (0.0800,0.54825790)(0.0825,0.55914018)(0.0850,0.56961712)(0.0875,0.57969503)(0.0900,0.58938077)
+ (0.0925,0.59868172)(0.0950,0.60760566)(0.0975,0.61616076)(0.1000,0.62435548)(0.1100,0.65370840)
+ (0.1200,0.67802215)(0.1300,0.69789229)(0.1400,0.71389630)(0.1500,0.72657346)(0.1600,0.73641335)
+ (0.1700,0.74385096)(0.1800,0.74926628)(0.1900,0.75298686)(0.2000,0.75529196)(0.2100,0.75641764)
+ (0.2200,0.75656202)(0.2300,0.75589039)(0.2400,0.75453997)(0.2500,0.75262422)(0.2600,0.75023662)
+ (0.2700,0.74745393)(0.2800,0.74433900)(0.2900,0.74094317)(0.3000,0.73730826)(0.3100,0.73346823)
+ (0.3200,0.72945061)(0.3300,0.72527762)(0.3400,0.72096714)(0.3500,0.71653350)(0.3600,0.71198810)
+ (0.3700,0.70733998)(0.3800,0.70259623)(0.3900,0.69776234)(0.4000,0.69284249)(0.4100,0.68783979)
+ (0.4200,0.68275648)(0.4300,0.67759405)(0.4400,0.67235342)(0.4500,0.66703498)(0.4600,0.66163871)
+ (0.4700,0.65616422)(0.4800,0.65061084)(0.4900,0.64497759)(0.5000,0.63926330)};
+\addplot[name path=highA,navy,line width=.80pt,no marks] coordinates {
+ (0.0000,1.00000000)(0.0001,1.00000000)(0.0004,0.99999992)(0.0010,0.99999950)(0.0025,0.99999688)
+ (0.0050,0.99998750)(0.0075,0.99997188)(0.0100,0.99995000)(0.0125,0.99992188)(0.0150,0.99988750)
+ (0.0175,0.99984687)(0.0200,0.99979998)(0.0225,0.99974685)(0.0250,0.99968746)(0.0275,0.99962181)
+ (0.0300,0.99954990)(0.0325,0.99947174)(0.0350,0.99938732)(0.0375,0.99929663)(0.0400,0.99919968)
+ (0.0425,0.99909647)(0.0450,0.99898699)(0.0475,0.99887124)(0.0500,0.99874922)(0.0525,0.99862093)
+ (0.0550,0.99848636)(0.0575,0.99834551)(0.0600,0.99819838)(0.0625,0.99804497)(0.0650,0.99788527)
+ (0.0675,0.99771928)(0.0700,0.99754700)(0.0725,0.99736842)(0.0750,0.99718354)(0.0775,0.99699236)
+ (0.0800,0.99679487)(0.0825,0.99659107)(0.0850,0.99638096)(0.0875,0.99616452)(0.0900,0.99594177)
+ (0.0925,0.99571269)(0.0950,0.99547728)(0.0975,0.99523553)(0.1000,0.99498744)(0.1100,0.99393159)
+ (0.1200,0.96823731)(0.1300,0.93298144)(0.1400,0.90437467)(0.1500,0.88089092)(0.1600,0.86139276)
+ (0.1700,0.84501845)(0.1800,0.83110627)(0.1900,0.81914250)(0.2000,0.80872467)(0.2100,0.79953516)
+ (0.2200,0.79132176)(0.2300,0.78388325)(0.2400,0.77705844)(0.2500,0.77071781)(0.2600,0.76475698)
+ (0.2700,0.75909170)(0.2800,0.75365382)(0.2900,0.74838813)(0.3000,0.74324988)(0.3100,0.73820271)
+ (0.3200,0.73321706)(0.3300,0.72826887)(0.3400,0.72333852)(0.3500,0.71840997)(0.3600,0.71347008)
+ (0.3700,0.70850803)(0.3800,0.70351490)(0.3900,0.69848328)(0.4000,0.69340695)(0.4100,0.68828068)
+ (0.4200,0.68309997)(0.4300,0.67786097)(0.4400,0.67256027)(0.4500,0.66719481)(0.4600,0.66176184)
+ (0.4700,0.65625879)(0.4800,0.65068323)(0.4900,0.64503282)(0.5000,0.63930528)};
+\addplot[draw=none,fill=navy,fill opacity=.23,forget plot] fill between[of=lowA and highA];
+\addplot[name path=lowB,brick,line width=.86pt,no marks,densely dashed] coordinates {
+ (0.0000,0.00000000)(0.0001,0.00021868)(0.0004,0.00087472)(0.0010,0.00218678)(0.0025,0.00546664)
+ (0.0050,0.01093106)(0.0075,0.01639101)(0.0100,0.02184427)(0.0125,0.02728865)(0.0150,0.03272194)
+ (0.0175,0.03814198)(0.0200,0.04354661)(0.0225,0.04893371)(0.0250,0.05430120)(0.0275,0.05964701)
+ (0.0300,0.06496914)(0.0325,0.07026560)(0.0350,0.07553447)(0.0375,0.08077386)(0.0400,0.08598194)
+ (0.0425,0.09115693)(0.0450,0.09629710)(0.0475,0.10140078)(0.0500,0.10646636)(0.0525,0.11149229)
+ (0.0550,0.11647708)(0.0575,0.12141932)(0.0600,0.12631763)(0.0625,0.13117073)(0.0650,0.13597739)
+ (0.0675,0.14073645)(0.0700,0.14544681)(0.0725,0.15010744)(0.0750,0.15471740)(0.0775,0.15927577)
+ (0.0800,0.16378175)(0.0825,0.16823456)(0.0850,0.17263351)(0.0875,0.17697797)(0.0900,0.18126738)
+ (0.0925,0.18550122)(0.0950,0.18967905)(0.0975,0.19380049)(0.1000,0.19786521)(0.1100,0.21355230)
+ (0.1200,0.22831977)(0.1300,0.24217101)(0.1400,0.25511978)(0.1500,0.26718828)(0.1600,0.27840530)
+ (0.1700,0.28880449)(0.1800,0.29842281)(0.1900,0.30729927)(0.2000,0.31547378)(0.2100,0.32298626)
+ (0.2200,0.32987597)(0.2300,0.33618095)(0.2400,0.34193765)(0.2500,0.34718065)(0.2600,0.35194254)
+ (0.2700,0.35625381)(0.2800,0.36014287)(0.2900,0.36363603)(0.3000,0.36675763)(0.3100,0.36953006)
+ (0.3200,0.37197393)(0.3300,0.37410814)(0.3400,0.37595003)(0.3500,0.37751545)(0.3600,0.37881891)
+ (0.3700,0.37987369)(0.3800,0.38069191)(0.3900,0.38128465)(0.4000,0.38166203)(0.4100,0.38183330)
+ (0.4200,0.38180690)(0.4300,0.38159052)(0.4400,0.38119118)(0.4500,0.38061528)(0.4600,0.37986864)
+ (0.4700,0.37895654)(0.4800,0.37788378)(0.4900,0.37665469)(0.5000,0.37527318)};
+\addplot[name path=highB,brick,line width=.86pt,densely dashed,mark=*,mark indices={24},mark options={solid},mark size=1.3pt] coordinates {
+ (0.0000,1.00000000)(0.0001,1.00000000)(0.0004,0.99999992)(0.0010,0.99999950)(0.0025,0.99999688)
+ (0.0050,0.99998750)(0.0075,0.99997188)(0.0100,0.99995000)(0.0125,0.99992188)(0.0150,0.89632017)
+ (0.0175,0.77585399)(0.0200,0.68651641)(0.0225,0.61792808)(0.0250,0.56386105)(0.0275,0.52035175)
+ (0.0300,0.48475748)(0.0325,0.45524844)(0.0350,0.43051737)(0.0375,0.40960539)(0.0400,0.39179313)
+ (0.0425,0.37653031)(0.0450,0.36338873)(0.0475,0.35203020)(0.0500,0.34218401)(0.0525,0.33363087)
+ (0.0550,0.32619125)(0.0575,0.31971670)(0.0600,0.31408341)(0.0625,0.30918729)(0.0650,0.30494015)
+ (0.0675,0.30126680)(0.0700,0.29810270)(0.0725,0.29539213)(0.0750,0.29308675)(0.0775,0.29114437)
+ (0.0800,0.28952804)(0.0825,0.28820524)(0.0850,0.28714719)(0.0875,0.28632841)(0.0900,0.28572616)
+ (0.0925,0.28532016)(0.0950,0.28509222)(0.0975,0.28502599)(0.1000,0.28510673)(0.1100,0.28665077)
+ (0.1200,0.28967476)(0.1300,0.29370347)(0.1400,0.29839724)(0.1500,0.30350809)(0.1600,0.30885216)
+ (0.1700,0.31429175)(0.1800,0.31972308)(0.1900,0.32506790)(0.2000,0.33026742)(0.2100,0.33527784)
+ (0.2200,0.34006708)(0.2300,0.34461223)(0.2400,0.34889759)(0.2500,0.35291316)(0.2600,0.35665339)
+ (0.2700,0.36011622)(0.2800,0.36330231)(0.2900,0.36621440)(0.3000,0.36885682)(0.3100,0.37123504)
+ (0.3200,0.37335537)(0.3300,0.37522469)(0.3400,0.37685022)(0.3500,0.37823937)(0.3600,0.37939957)
+ (0.3700,0.38033821)(0.3800,0.38106251)(0.3900,0.38157951)(0.4000,0.38189597)(0.4100,0.38201836)
+ (0.4200,0.38195285)(0.4300,0.38170528)(0.4400,0.38128113)(0.4500,0.38068555)(0.4600,0.37992335)
+ (0.4700,0.37899899)(0.4800,0.37791660)(0.4900,0.37667997)(0.5000,0.37529257)};
+\addplot[draw=none,fill=brick,fill opacity=.22,forget plot] fill between[of=lowB and highB];
+\node[anchor=west,font=\footnotesize,text=navy] at (axis cs:.285,.835) {$g=2$};
+\node[anchor=west,font=\footnotesize,text=brick] at (axis cs:.285,.465) {$g=5$};
+\draw[axisink!70,-stealth] (axis cs:.355,.055)--(axis cs:.466,.055) node[right,font=\scriptsize,inner sep=1pt] {$X$};
+\draw[axisink!70,-stealth] (axis cs:.355,.055)--(axis cs:.355,.267) node[left,font=\scriptsize,inner sep=1pt] {$Z$};
+\draw[axisink,line width=.95pt,-stealth] (axis cs:.355,.055)--(axis cs:.443,.190) node[right,font=\footnotesize,inner sep=2pt] {$\boldsymbol h$};
+\draw[navy,line width=.95pt,-stealth] (axis cs:.355,.055)--(axis cs:.384,.270) node[right,font=\footnotesize,inner sep=2pt] {$\boldsymbol m$};
 \end{axis}
 \end{tikzpicture}
-\caption{Normalized rotation coefficients on the infinite square lattice. The ratio tends to the spontaneous magnetization. Near the estimated critical field $g_\star=3.044178$, its slow decrease can mimic a nonzero limit. The curves join discrete orders.}
-\label{fig:mom}
+\caption{Ten coefficients bound the work per radian in units of $\Gamma$ per spin. Exchange pulls the magnetization $\boldsymbol m$ towards $Z$ as the field $\boldsymbol h$ rotates towards $X$ (sketch). The dots mark separated bounds at $p=0.05$. The bands overlap as $p\to0$.}
+\label{fig:torque}
 \end{figure}
 
 \lead{Order parameter and critical field}
@@ -137,15 +223,15 @@ Let $m_*(k)$ denote the spontaneous longitudinal magnetization per site, taking 
  e(k,1)-e(k,1-p^2)=m_*(k)p+o(p).
  \label{cusp}
 \end{equation}
-By \eref{moment}, $\partial_x e$ is nondecreasing in $x$ and $n c_n$ is nonincreasing in $n$. The monotone density theorem applied to \eref{cusp} gives $p\,\partial_x e\to m_*/2$. Set $Y_N(k)=\sum_{n=1}^N n c_n(k)$. Karamata's Tauberian theorem \cite{BGT} followed by a second monotone density argument gives
+By \eref{moment}, $\partial_x e$ is nondecreasing in $x$ and $n c_n$ is nonincreasing in $n$. Following Eq.~(7.10) and Sec.~8.1 of Ref.~\cite{Li}, the monotone density theorem applied to \eref{cusp} gives $p\,\partial_x e\to m_*/2$. Set $Y_N(k)=\sum_{n=1}^N n c_n(k)$. Karamata's Tauberian theorem \cite{BGT} followed by a second monotone density argument gives
 \begin{equation}
  \lim_{N\to\infty}\frac{Y_N(k)}{\sqrt N}=\frac{m_*(k)}{\sqrt\pi},
  \qquad \lim_{n\to\infty}\frac{c_n(k)}{a_n}=m_*(k).
  \label{mag}
 \end{equation}
-For $m_*=0$ one bounds $Y_N$ by a constant times $\partial_x e(k,1-1/N)$ and uses monotonicity of $n c_n$. Figure~\ref{fig:mom} illustrates the approach to the limit.
+Thus $\mathcal T\to m_*$ as $p\downarrow0$. On a finite torus spin reversal forces the torque to vanish at $p=0$. A nonzero limit requires taking infinite volume first. For $m_*=0$ one bounds $Y_N$ by a constant times $\partial_x e(k,1-1/N)$ and uses monotonicity of $n c_n$. Figure~\ref{fig:mom} shows the slow approach near criticality.
 
-In the disordered phase $k<\kc$, sharpness of the transition implies a finite longitudinal susceptibility $\chi(k)$ \cite{sharp}. Decreasing the transverse field raises the energy. Concavity of the longitudinal magnetization in positive field \cite{GHS,Suzuki} therefore bounds the left side of \eref{cusp} by $\chi(k)p^2/2$. Since $\partial_x e$ increases, $Y_N\le\partial_x e(k,1^-)\le\chi(k)/2$. Ferromagnetic monotonicity makes the bound uniform on closed intervals below $\kc$. In the ordered phase $Y_N$ grows as $\sqrt N$. This separation yields
+The quantum input to the threshold argument is a susceptibility bound. For $k<\kc$, sharpness gives $\chi(k)<\infty$ \cite{sharp}. Decreasing the transverse field raises the energy. Concavity of the longitudinal magnetization in positive field \cite{GHS,Suzuki} therefore bounds the left side of \eref{cusp} by $\chi(k)p^2/2$. Since $\partial_x e$ increases, $Y_N\le\partial_x e(k,1^-)\le\chi(k)/2$. Ferromagnetic monotonicity makes the bound uniform on closed intervals below $\kc$. In the ordered phase $Y_N$ grows as $\sqrt N$. This separation yields
 \begin{equation}
  \boxed{\displaystyle \gc=\lim_{N\to\infty}\frac{1}{k_N},\quad
  k_N=\min\{k>0:4Y_N(k)=N^{1/4}\}.}
@@ -215,33 +301,7 @@ At $N=16$ the $[7/7]$ and $[8/6]$ susceptibility estimates give $3.044315$ and $
 
 For a separate estimate we apply the modified-ratio method \cite{Butera,Li} to $\chi$, extrapolating the inverse-field sequence at orders 14 and 16 linearly in $(N+1)^{-1.504}$. Its reciprocal gives $g_\star=3.044178$, used below to evaluate exponents. From the ordered side, the $[6/5]$ and $[5/6]$ approximants to $\partial_{g^2}\log M_+$ give $3.04527$ and $3.04188$. Together the series support $\gc\simeq3.044$.
 
-\lead{Finite-region bounds}
-An independent check uses a free $5\times5$ square with the four corners removed. We use $J=1$ for these bounds. If $b_i$ counts the bonds leaving this region $S$ at site $i$, the Simon--Lieb inequality on the Trotter lattice \cite{DCT} bounds the spontaneous magnetization by $\Phi_S m_*$, with
-\begin{equation}
- \Phi_S=\sum_{i\in S} b_i\int_{\mathbb R}
- \langle Z_0(0) Z_i(\tau)\rangle_S\,\dd\tau .
- \label{upper}
-\end{equation}
-Here $0$ is the center. Taking the spatial region over the entire time circle gives the imaginary-time integral, equal to twice the matrix element of $(H_S-E_{0,S})^{-1}$ between the states $Z_0|0\rangle$ and $Z_i|0\rangle$ in the odd sector. At $g=3.3154$ we find $\Phi_S\simeq0.999924<1$, which excludes spontaneous order.
-
-For the other side let $X=\langle X_i\rangle$, $C_{ab}=\langle Z_0Z_{(a,b)}\rangle$, and $d(\mathbf p)=4-2\cos p_x-2\cos p_y$. For $\mathbf p\ne0$ the static susceptibility obeys $\chi_{ZZ}(\mathbf p)\le 1/d(\mathbf p)$ by the infrared bound \cite{IR}. The first frequency moment of the spin spectral function is $2gX$ by the double commutator. Cauchy--Schwarz then bounds the equal-time structure factor by $S_{ZZ}(\mathbf p)\le\sqrt{gX/d(\mathbf p)}$. Integrating against $(1+\cos p_x)(1+\cos p_y)$ forces a nonzero uniform component if
-\begin{equation}
- 1+2C_{10}+C_{11} > 1.075634\sqrt{gX} .
- \label{lower}
-\end{equation}
-The prefactor bounds the weighted Brillouin-zone average of $d^{-1/2}$ from above. A nonzero uniform component implies $\langle M^2\rangle$ stays positive for $M=V^{-1}\sum_i Z_i$. The normalized state proportional to $M|0\rangle$ then lies within $O(V^{-1})$ of the ground energy by the same sum rule. Its equal superposition with $|0\rangle$ has finite magnetization at vanishing energy cost, implying $m_*>0$.
-
-Adding ferromagnetic bonds increases longitudinal correlations and decreases $X$ by the Trotter representation. At $g=2.778$ the free cluster thus gives $X<0.89071$ and $C_{11}>0.16018$. A variational state with product amplitudes on one sublattice and single-spin states conditioned on their four neighbors on the other gives an energy per site $e_J\le e_{\rm var}<-3.00635766$. Since $e_J=-2C_{10}-gX$, we obtain $C_{10}>0.2659826$, satisfying \eref{lower}. Both inequalities hold in neighborhoods of the test fields. They bound the critical point independently of series extrapolation,
-% Reproduction of the trial energy. The normalized spinor on A has
-% amplitudes (1-t^2,2t)/(1+t^2) with t=0.226287. On B use the same
-% parametrization with t=0.181081, 0.234404, 0.302548, 0.383749, 0.472248
-% when 0,1,2,3,4 of the neighboring A spins are down, respectively.
-\begin{equation}
-             2.778 < \gc < 3.3154 .
- \label{bracket}
-\end{equation}
-
-\begin{table}[t]
+\begin{table}[!t]
 \caption{Finite-order estimates at $g_\star$. Direct and mapped fits use $u$ and $1-\sqrt{1-u}$, respectively. The single $\eta$ entry uses the field-independent ratio \eref{ratio}. The benchmark columns use $z=1$ and scaling relations \cite{Hasenbusch,Chang}.}
 \label{tab:exp}
 \begin{ruledtabular}
@@ -258,6 +318,32 @@ $1/\delta$ ($r=3$) & $0.177$ & $0.203$ & $0.20877$ & $0.20878$\\
 \end{tabular*}
 \end{ruledtabular}
 \end{table}
+
+\lead{Finite-region bounds}
+An independent check uses a free $5\times5$ square with the four corners removed. We use $J=1$ for these bounds. If $b_i$ counts the bonds leaving this region $S$ at site $i$, the Simon--Lieb inequality on the Trotter lattice \cite{DCT} bounds the spontaneous magnetization by $\Phi_S m_*$, with
+\begin{equation}
+ \Phi_S=\sum_{i\in S} b_i\int_{\mathbb R}
+ \langle Z_0(0) Z_i(\tau)\rangle_S\,\dd\tau .
+ \label{upper}
+\end{equation}
+Here $0$ is the center. At $g=3.3154$ the odd-sector resolvent gives $\Phi_S\simeq0.999924<1$, excluding spontaneous order (Sec.~S7).
+
+For the ordered side set $X=\langle X_i\rangle$ and $C_{ab}=\langle Z_0Z_{(a,b)}\rangle$. Combining the infrared bound \cite{IR} with the first spectral moment gives $S_{ZZ}(\mathbf p)\le\sqrt{gX/(4-2\cos p_x-2\cos p_y)}$ for $\mathbf p\ne0$. Integration against $(1+\cos p_x)(1+\cos p_y)$ forces a uniform component if
+\begin{equation}
+ 1+2C_{10}+C_{11} > 1.075634\sqrt{gX} .
+ \label{lower}
+\end{equation}
+The prefactor bounds the weighted integral. The uniform component gives a magnetized trial state at vanishing energy cost per spin (Sec.~S8).
+
+At $g=2.778$, ferromagnetic monotonicity and the same free region give $X<0.89071$ and $C_{11}>0.16018$. A variational state with one sublattice conditioned on the other gives $-2C_{10}-gX<-3.00635766$, hence $C_{10}>0.2659826$. Both strict tests persist in neighborhoods of their fields, giving
+% Reproduction of the trial energy. The normalized spinor on A has
+% amplitudes (1-t^2,2t)/(1+t^2) with t=0.226287. On B use the same
+% parametrization with t=0.181081, 0.234404, 0.302548, 0.383749, 0.472248
+% when 0,1,2,3,4 of the neighboring A spins are down, respectively.
+\begin{equation}
+             2.778 < \gc < 3.3154 .
+ \label{bracket}
+\end{equation}
 
 \lead{Critical exponents}
 For $f(u)=(1-u)^s A(u)$ assume $(1-u)A'/A\to0$. Then $(1-u)\partial_u\log f\to-s$. We use $u=k g_\star$ for $\chi$ and $\Delta$, and $u=g^2/g_\star^2$ for $M_+$. Table~\ref{tab:exp} compares fits in $u$ and in $v=1-\sqrt{1-u}$, which can absorb a square-root correction. For these fits we pool pole-free near-diagonal \pade{} values over the last three orders. Changing the input field from $g_\Delta$ to $g_\chi$ shifts the mapped $z\nu$ from $0.640$ to $0.630$ (Sec.~S6).
@@ -304,7 +390,7 @@ For an exploratory estimate of $\alpha$, defined by $e_{\rm sing}\propto|k-\kc|^
 We complete $P_j$ through $j=14$ from the terms through $x^{11}$ and the energy, second and fourth derivatives at zero field. Differential approximants for $4\le m\le11$ with correction exponent $0.52$ give medians $-0.020$, $0.166$, and $0.107$ at orders 12--14. At the last order only five $m$ values contribute, with medians ranging from $-0.931$ to $0.196$ (Sec.~S6). This spread precludes a precise determination of $\alpha$.
 
 \lead{Conclusion}
-Field rotation gives convergent energies and recovers magnetic order from the large-order coefficients. The limiting formula for $\gc$ and the finite-region inequalities require no critical power law. Separate continuations of the physical series support $\gc\simeq3.044$ and $\gamma/(z\nu)\simeq1.963$. Their numerical precision is limited by the short series and the choice of continuation.
+A finite tilt turns an energy derivative into a measurable torque with controlled uncertainty. Spontaneous order requires a further limit. Our criterion for $\gc$ uses no critical power law, while the numerical estimate $\gc\simeq3.044$ comes from continuing the physical response series.
 
 \lead{Data availability}
 The accompanying code, input series and reference tables reproduce the plots, fits and finite-region tests.
@@ -330,14 +416,22 @@ C.-H. Chang, V. Dommes, R. S. Erramilli, A. Homrich, P. Kravchuk, A. Liu, M. S. 
 \linkdoi{10.1007/JHEP03(2025)136}{J. High Energy Phys. \textbf{03} (2025) 136}.
 \bibitem{LeeYang}
 T. D. Lee and C. N. Yang, \linkdoi{10.1103/PhysRev.87.410}{Phys. Rev. \textbf{87}, 410 (1952)}.
+\bibitem{BDM}
+J. D. Bessis, J. M. Drouffe, and P. Moussa, \linkdoi{10.1088/0305-4470/9/12/015}{J. Phys. A \textbf{9}, 2105 (1976)}.
 \bibitem{Moussa}
 P. Moussa, \href{https://www.numdam.org/item/AIHPA_1983__38_4_309_0/}{Ann. Inst. Henri Poincar\'e A \textbf{38}, 309 (1983)}.
 \bibitem{Li}
-J. Li, Y. Li, Y. Qi, and H.-Y. Sun, \href{https://github.com/DavetheSlayer/3d-ising-formalization-evidence/}{\emph{An exact solution to the three-dimensional Ising model: the arithmetic construction}}, manuscript (18 December 2026), Sec.~8 and Appendix~D.
+J. Li, Y. Li, Y. Qi, and H.-Y. Sun, \href{https://github.com/DavetheSlayer/3d-ising-formalization-evidence/}{\emph{An exact solution to the three-dimensional Ising model: the arithmetic construction}}, manuscript (18 December 2026), Secs.~5, 7, 8 and Appendices B, D.
 \bibitem{LiDiff}
 J. Li, Y. Li, Y. Qi, and H.-Y. Sun, \emph{Differential transcendence and non-holonomicity of the three-dimensional Ising model}, \href{https://arxiv.org/abs/2612.02396v1}{arXiv:2612.02396v1}.
+\bibitem{FR}
+J. Fr\"ohlich and P.-F. Rodriguez, \href{https://arxiv.org/abs/1205.6643}{\emph{Some applications of the Lee--Yang theorem}}, Theorem~5 (2012).
+\bibitem{Wei}
+D. Wei, \href{https://arxiv.org/abs/2609.26802}{arXiv:2609.26802}.
 \bibitem{Asano}
 T. Asano, \linkdoi{10.1143/JPSJ.29.350}{J. Phys. Soc. Jpn. \textbf{29}, 350 (1970)}.
+\bibitem{GM}
+G. H. Golub and G. Meurant, \emph{Matrices, Moments and Quadrature with Applications} (Princeton University Press, Princeton, 2010).
 \bibitem{BGT}
 N. H. Bingham, C. M. Goldie, and J. L. Teugels, \emph{Regular Variation} (Cambridge University Press, Cambridge, 1987), Chap.~1.
 \bibitem{sharp}
@@ -408,9 +502,9 @@ Indeed, a walk in \eref{walk} contributing this pole reaches size at least $s_t$
 \smhead{2}{Moment representation and a finite-system test}
 Writing $a=\operatorname{Re}p>0$, $c=\operatorname{Re}q$ and $d=\operatorname{Im}q$ gives $a^2-d^2=a^2/(a^2+c^2)$. Integrating the derivative of $\ee^{tL^\dagger} Z\ee^{tL}$ yields $W^\dagger ZW>Z$. For $|v|<1$ the first component of $W(1,v)^{\mathsf T}$ therefore dominates the second in modulus. For any multiaffine polynomial $A+Bu+Cv+Duv$ nonzero in the open bidisk, setting $u=v$ gives $|D|\le |A|$ from the product of the roots. Replacing it by $A+Dw$ preserves nonvanishing for $|w|<1$. This contraction imposes equality of the two labels. After all contractions the remaining variables tend radially to unity. Both this finite polynomial limit and the subsequent matrix Trotter limit are locally uniform in the cut $q$ plane. The positive traces at $q=0$ exclude the identically zero alternative in both applications of Hurwitz. The mass bound passes to weak limits. Integrating the bounded kernel up to any $x<1$ recovers the unique energy difference, fixing all moments.
 
-To see how the order parameter enters, put $h=1-x$ and $L(h)=e(k,1)-e(k,1-h)$. By \eref{cusp}, $L(h)\sim m_*\sqrt h$ for $m_*>0$. Secant slopes on $[(1-\epsilon)h,h]$ and $[h,(1+\epsilon)h]$ bracket $L'(h)$ by concavity. Sending $h$ and then $\epsilon$ to zero gives $\sqrt h\,L'(h)\to m_*/2$. Karamata's theorem yields $Y_N\sim m_*\sqrt{N/\pi}$. Since $nc_n$ decreases, the same secant argument on partial sums gives $nc_n\sim m_*/(2\sqrt{\pi n})$. For $m_*=0$ the upper slopes alone give the corresponding little-$o$ estimates. The threshold in \eref{critical} therefore separates a uniformly bounded sequence below $\kc-\epsilon$ from one of order $\sqrt N$ above $\kc+\epsilon$, without any monotonicity assumption on individual $c_n$ as functions of $k$.
+Set $L(h)=e(k,1)-e(k,1-h)$. Secant slopes on $[(1-\epsilon)h,h]$ and $[h,(1+\epsilon)h]$ bracket $L'(h)$ by concavity. Taking $h$ and then $\epsilon$ to zero in \eref{cusp} gives $\sqrt h\,L'(h)\to m_*/2$. For $m_*>0$ Karamata's theorem yields $Y_N\sim m_*\sqrt{N/\pi}$. Applying the secant argument to partial sums gives $nc_n\sim m_*/(2\sqrt{\pi n})$. For $m_*=0$ the upper bounds give the corresponding little-$o$ estimates.
 
-For the open plaquette, \texttt{finite.py} forms the Jacobi matrix of the first 32 moments $(j+1)c_{j+1}$. Its eigenvalues give 16 nodes and the squared first components of the normalized eigenvectors, multiplied by $c_1$, give their weights. In \texttt{ising.py} all energies for this test are in units of $J$ and each of the four open bonds occurs once.
+An open $2\times2$ plaquette at $g=3$ gives $E_0/(4J)=-3.086696060364$ by diagonalization. With 32 coefficients the errors in these units are $1.45\times10^{-4}$ for summation and $1.48\times10^{-12}$ for the integrated 16-node rule of Sec.~S10. In \texttt{finite.py} the Jacobi eigenvalues give nodes and the squared first components of its normalized eigenvectors times the mass give weights.
 
 \clearpage
 \smtop{From the spin Hamiltonian to the critical estimates}
@@ -570,6 +664,74 @@ At $s=1/8$ the right side maps $[0,1/8]$ into itself since $\ee^{1/8}\le8/7$. It
 Each multiplication joins its factors through a single site or bond. At fixed order only a boundary layer of bounded thickness depends on the pinning. Its fraction vanishes as $\Lambda$ grows. The summable derivative bound for $|g|<R$ permits passage to the thermodynamic limit followed by $h\downarrow0$ term by term. Boundary conditions change the energy per site by at most a surface-to-volume term. At $h>0$ both representations compute the same local Taylor coefficients, proving the identification with $M_+$ used in Sec.~S3.
 
 \textit{High field.} In the original $Z$ basis the flips are now single sites of unit weight and the diagonal source is $k\sum_{\langle ij\rangle}\sigma_i\sigma_j+h\sum_i\sigma_i$. With $d_S=|S|$ the same argument gives $M=(4|k|+|h|)/2+M(\ee^{2M}-1)$, giving $M\le1/8$ for $4|k|+|h|\le1/8$ by the same iteration. At $h=0$ conjugate by the ground wave function and subtract the ground energy. The resulting operator acts as $Lf=\sum_i\ee^{-2G_i}[f(\sigma)-f(\sigma^i)]$, with $\sigma^i$ the configuration flipped at $i$. In the character basis $L_0\sigma_S=2|S|\sigma_S$ and the absolute column sum of $L-L_0$ is at most $2|S|(\ee^{2M}-1)$. On the odd subspace and $|\zeta-2|=1$ we have $\|(L-L_0)(L_0-\zeta)^{-1}\|_1\le2(\ee^{2M}-1)<1$ for $|k|<1/32$. At zero momentum the enclosed level is simple. The contour therefore isolates its analytic continuation uniformly in periodic volume. The local recursion of Sec.~S3 stabilizes at each order, giving the bulk gap series.
+\clearpage
+\smtop{From a field rotation to a measurement}
+\smhead{10}{What finite order resolves}
+\textit{Classical reference.} For the simple cubic Ising model let $K=\beta J>0$, $H=\beta h>0$, $y=\exp(-4K)$, $v=\operatorname{sech}^2 H$ and $\xi=(1-y)v/4$. An isolated spin has variance $v$. The one-dimensional reference chain has matrix $T_{\sigma\sigma'}=\exp[K\sigma\sigma'+H(\sigma+\sigma')/2]$ with eigenvalue ratio $r=\lambda_-/\lambda_+$. Direct evaluation gives $\xi=\det T/(\tr T)^2=r/(1+r)^2$. Only for this chain does $r$ give the decay per bond of the connected spin correlation. In three dimensions the relevant information is in the unit-mass Lee--Yang zero distribution $\nu_K$ in the angle of $\ee^{-2H}$. Equations (29), (30), (43) and (52) of Moussa \cite{Moussa}, with the polynomial factorization of Refs.~\cite{BDM,Moussa}, give
+\begin{equation}
+ -\beta F=3K+\log(2\cosh H)-\sum_{n\ge1}\frac{\pi_n(y)}n\,\xi^n,\qquad
+ 2\left(\frac{1-y}{4}\right)^n\pi_n(y)=\int\cos^{2n}(\theta/2)\,\dd\nu_K(\theta).
+\end{equation}
+Thus $\operatorname{Pal}_n=\pi_n$ in Ref.~\cite{Li}, Eq.~(B.1). The kernel behaves as $\exp[-n\theta^2/4+O(n\theta^4)]$ near zero. Large $n$ probes zeros near the physical axis. The quantum weight $\lambda^{n-1}$ similarly falls by a factor of $\ee$ over $1-\lambda\simeq1/n$.
+
+\setcounter{figure}{0}
+\renewcommand{\thefigure}{S\arabic{figure}}
+\providecommand{\theHfigure}{}
+\renewcommand{\theHfigure}{supp.\arabic{figure}}
+\begin{figure}[!ht]
+\noindent\begin{minipage}[c]{.506\textwidth}
+\centering
+\begin{tikzpicture}
+\begin{axis}[letter,width=\linewidth,height=4.95cm,xmin=.7,xmax=12.1,ymin=.22,ymax=.91,
+xtick={1,2,3,4,5,6,7,8,9,10},ytick={.3,.4,.5,.6,.7,.8,.9},
+xlabel={Order $n$},ylabel={$c_n(k)/a_n$},
+clip=false]
+\addplot[navy,mark=*,mark options={solid}] coordinates {
+ (1,0.66666667)(2,0.78518519)(3,0.81175779)(4,0.82305454)(5,0.82918880)
+ (6,0.83299213)(7,0.83555646)(8,0.83738866)(9,0.83875476)(10,0.83980720)};
+\addplot[teal,mark=square*,dashed,mark options={solid}] coordinates {
+ (1,0.56784483)(2,0.65377992)(3,0.66439539)(4,0.66434006)(5,0.66148250)
+ (6,0.65778178)(7,0.65388244)(8,0.65002597)(9,0.64630598)(10,0.64275575)};
+\addplot[brick,mark=triangle*,mark size=2.3pt,densely dotted,mark options={solid}] coordinates {
+ (1,0.44444444)(2,0.46844993)(3,0.44304960)(4,0.41604406)(5,0.39133998)
+ (6,0.36918223)(7,0.34928236)(8,0.33130635)(9,0.31496328)(10,0.30001454)};
+\node[anchor=west,fill=white,inner sep=1.2pt,font=\footnotesize,text=navy] at (axis cs:10.23,.84) {$g=2$};
+\node[anchor=west,fill=white,inner sep=1.2pt,font=\footnotesize,text=teal] at (axis cs:10.23,.643) {$g_\star$};
+\node[anchor=west,fill=white,inner sep=1.2pt,font=\footnotesize,text=brick] at (axis cs:10.23,.30) {$g=5$};
+\end{axis}
+\end{tikzpicture}
+\end{minipage}\hfill
+\begin{minipage}[c]{.459\textwidth}
+\caption{Normalized rotation coefficients on the infinite square lattice. The ratio tends to the spontaneous magnetization. Near the estimated critical field $g_\star=3.044178$, its slow decrease can mimic a nonzero limit. The curves join discrete orders.}
+\label{fig:mom}
+\end{minipage}
+\end{figure}
+
+\par\medskip\noindent\textit{Resolving a small field.}
+For $N=2m$ let $D_N=\sum_i w_i/(1-\lambda_i x)$ use Gaussian nodes and weights for $\rho$ \cite{GM}. Fewer than $m$ support points give an exact rule. For $0<x<1$ put $g(\lambda)=(1-x\lambda)^{-1}$. If $\deg R\le m$ and $R(1/x)=1$, then $g(1-R^2)\le g$ is a polynomial of degree at most $N-1$. With $R$ proportional to the node polynomial its integral is $D_N$, proving the lower bound. Instead set $R=T_m(2\lambda-1)/T_m(2/x-1)$, where $T_m$ is the Chebyshev polynomial. Since $T_m(2/x-1)=\cosh(N\operatorname{artanh}p)$, positivity of the weights gives $D_N\ge\int g(1-R^2)\,\dd\rho\ge e'(x)\tanh^2(N\operatorname{artanh}p)$. Using $2pe'\le C$ and then $u=\operatorname{artanh}v$ gives
+\begin{equation}
+ 0\le\int_0^x [e'(y)-D_N(y)]\,\dd y
+ \le C\int_p^1\operatorname{sech}^2(N\operatorname{artanh}v)\,\dd v
+ \le\frac C N[1-\tanh(N\operatorname{artanh}p)] .
+ \label{sm:integrated}
+\end{equation}
+For tighter bands put $\mu_j=(j+1)c_{j+1}$. In the identity
+\begin{equation}
+ (1-x)e'(x)=\mu_0+x(\mu_1-\mu_0)-x^2\int_0^1\frac{\lambda(1-\lambda)}{1-x\lambda}\,\dd\rho ,
+ \label{sm:lobatto}
+\end{equation}
+the $(m-1)$-node lower rule for $\lambda(1-\lambda)\dd\rho$ gives a Gauss--Lobatto upper bound on $e'$ using the same moments. We take the tighter upper bound.
+Here $C=1$ and $\rho=\rho_k$. For the classical series write $B(v)=\sum_{n\ge1}\pi_n(y)\xi^n/n$. With $u=\cos^2(\theta/2)$, $B'(v)=\tfrac12\int u(1-vu)^{-1}\dd\nu_K$. The classical magnetization $\tanh H[1+2vB'(v)]\le1$ implies $2\sqrt{1-v}\,B'(v)\le1$. Thus the classical zero-field pressure error is bounded by $\sqrt{\pi}/(2\sqrt N)$ in \eref{bound} and $1/N$ in \eref{sm:integrated}.
+
+\par\medskip\noindent\textit{From torque to polarization.}
+For Fig.~\ref{fig:torque}, \texttt{finite.py} evaluates $D_{10}$ as the $[4/5]$ rational approximant to $\sum_{j=1}^{10}j c_j x^{j-1}$. Use $L=2pD_{10}$, $U$ the upper bound on $2p e'(x)$ capped at one, and $r=p/q$. Then $L\le \mathcal T/q=m_z-rm_x\le U$. As $m_x\ge0$ and $m_z^2+m_x^2\le1$, the largest possible $m_z$ for this constraint lies on the unit circle. Hence
+\begin{equation}
+ L\le m_z\le\frac{U+r\sqrt{1+r^2-U^2}}{1+r^2}.
+ \label{sm:spin}
+\end{equation}
+
+\par\medskip\noindent\textit{The unresolved interval.}
+Take $\lambda=(1+\cos\theta)/2$ and $\dd\rho_\pm=(1\pm\cos N\theta)\,\dd\theta/(4\pi)$ on $[0,\pi]$. Orthogonality gives identical first $N$ moments. The Poisson kernel gives $e'_\pm=(1\pm z^N)/(4p)$, $z=(1-p)/(1+p)$, both within the derivative bound. The limiting torques are one and zero. Equal initial energies give endpoint separation $\int_0^1 z^N\dd p=2\int_0^1 z^N(1+z)^{-2}\dd z\sim1/(2N)$. The $1/N$ rate is therefore sharp for general moments. The spin Hamiltonian may impose stronger constraints.
 \end{document}
 
 % Numerical inputs for the Letter. Nothing below is typeset.
@@ -654,3 +816,28 @@ Each multiplication joins its factors through a single site or bond. At fixed or
 % Keep lambda=-0.52*B(1)/A(1)>0 with zeros of A at least 0.03
 % away from [0,1]. For alpha=2-(lambda-1)/(m-1) take medians
 % successively over admissible approximants, a, and m.
+
+% Exact inputs for the torque bands in Fig. 1, in units of J. Divide by g for e.
+% g,n,coefficient
+% 2,0,-4
+% 2,1,2/3
+% 2,2,53/270
+% 2,3,863/8505
+% 2,4,5168027/80372250
+% 2,5,14548001724601/320820302880000
+% 2,6,62566784158950084241/1831275140838054912000
+% 2,7,11434798395366860283925786520459/424657432325670344714833920000000
+% 2,8,1868669721954508592556943493606417003433023/85225218274088330654507001131925504000000000
+% 2,9,7829904891365120438994294460671718214373925655679937073059/427824234098529010461635484091188505295786581426176000000000
+% 2,10,36112553454483391007818053266849101301082793889428998929900464672079841105661/2318481175248036572413536249275622071622120534421245693653271183360000000000000
+% 5,0,-7
+% 5,1,10/9
+% 5,2,3415/11664
+% 5,3,24068705/173840256
+% 5,4,23579825100025/290182499647488
+% 5,5,629282155558626296915/11761511091322185252864
+% 5,6,215976621403370262188410674616495/5705275332750506866105296309190656
+% 5,7,2621587051596784371229484426632388128313731093355/93160891918819961377095626947211218707045496651776
+% 5,8,3003352831286888690040496737899931550425572375851105835633132323765/138483882645835905614965847567983289521739769095190111479018161176576
+% 5,9,3005810103619886097744399838814257075951658233107339820994771545674643141971435985027078573325/174946596979971263303625499137581729594905488726879245570856641542601058233940025637231476604928
+% 5,10,3360072565876907953957703185748303428587369488645357882562956866573630356316925723552391909058453760097725092028032884095/241541249766629952662893862416148659379348400318006877443720476842758239223967535561567723347211023747794214371965811032064

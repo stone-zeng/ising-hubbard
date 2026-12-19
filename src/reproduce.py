@@ -6,7 +6,7 @@ import math
 import os
 import re
 import sys
-from decimal import Decimal
+from decimal import ROUND_CEILING, ROUND_FLOOR, Decimal
 from fractions import Fraction
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -40,7 +40,10 @@ def close(a, b):
 
 # These results contain directed decimal bounds. Equality of the end digits
 # matters even if the change is smaller than the floating-point tolerance.
-EXACT_OUTPUTS = {"moment_examples", "estimator_intervals", "weak_sign", "occupancy_bounds"}
+EXACT_OUTPUTS = {
+    "moment_examples", "estimator_intervals", "weak_sign", "occupancy_bounds",
+    "figure1", "field_response",
+}
 
 
 def verify_csv(reference, path):
@@ -160,11 +163,14 @@ def hubbard_rows(rows):
 # in the same order as the plots in the Letter.
 PLOTS = {
     "ising": [
-        ("figure1", "n", ("g2", "gstar", "g5")),
+        ("figure1", "p", ("T2_lo", "T2_hi", "T5_lo", "T5_hi")),
         ("figure2", "n", ("offset_chi", "offset_gap", "offset_ratio")),
+        ("figureS1", "n", ("g2", "gstar", "g5")),
     ],
     "hubbard": [
         ("coefficients_normalized", "n", ("m8", "m6", "m4", "m2", "m0")),
+        ("field_response", "p", ("S_lo", "S_hi", "example_0", "example_028")),
+        ("field_response", "p", ("S_lo", "S_hi", "spin_lo", "spin_hi")),
         (
             "energy_errors",
             "U",
@@ -174,39 +180,58 @@ PLOTS = {
 }
 
 
-def figures(model, out, tex):
-    """Re-use only the typography from the source and regenerate data coordinates.
+def plot_number(value, key):
+    """Preserve outward rounding at each plotted sample of a certified band."""
+    if key.endswith(("_lo", "_hi")):
+        mode = ROUND_FLOOR if key.endswith("_lo") else ROUND_CEILING
+        return format(Decimal(value).quantize(Decimal("0.00000001"), rounding=mode), "f")
+    return f"{Decimal(value):.8f}"
 
-    All physical points come from the just-computed CSV files. The dashed zero
-    reference line and offsets of the text labels are part of the plot layout.
-    """
+
+def figures(model, out, tex):
+    """Rebuild each PGFPlots panel from the CSV named in PLOTS."""
     templates = re.findall(r"\\begin{figure}.*?\\end{figure}", tex, re.DOTALL)
+    plots = iter(PLOTS[model])
     pattern = re.compile(r"(\\addplot\[[^\]]*\]\s*coordinates\s*\{)[^}]*\};")
-    for j, (template, (source, x, ys)) in enumerate(zip(templates, PLOTS[model], strict=True), 1):
+
+    def render(match):
+        source, x, ys = next(plots)
         with (out / (source + ".csv")).open(newline="") as f:
             rows = list(csv.DictReader(f))
+        if source == "field_response":
+            # Fig. 2 resolves the intercept. Fig. S1(a) compares the physical
+            # spin and the slope in the region where the intervals separate.
+            low, high = ("0.2000", "0.4000") if "spin_lo" in ys else ("0.0000", "0.3000")
+            rows = [r for r in rows if low <= r[x] <= high]
         keys = iter(ys)
 
-        def replace(match, keys=keys, x=x, rows=rows):
+        def replace(match):
             if "forget plot" in match[1]:
                 return match[0]
             y = next(keys)
-            points = [f"({r[x]},{Decimal(r[y]):.8f})" for r in rows]
-            per_line = 5 if model == "ising" else len(points)
+            points = [f"({r[x]},{plot_number(r[y], y)})" for r in rows]
+            per_line = 5 if model == "ising" or x == "p" else len(points)
             blocks = ["".join(points[i : i + per_line]) for i in range(0, len(points), per_line)]
             return match[1] + "\n " + "\n ".join(blocks) + "};"
 
-        figure = pattern.sub(replace, template)
+        panel = pattern.sub(replace, match[0])
         if next(keys, None) is not None:
-            raise ValueError(f"Missing plot series in {model} Figure {j}")
-        if model == "hubbard" and j == 1:
+            raise ValueError(f"Missing plot series in {model}/{source}")
+        if source == "coefficients_normalized":
             heights = iter(ys)
 
-            def label(match, heights=heights, rows=rows):
+            def label(match):
                 return match[1] + format(Decimal(rows[-1][next(heights)]), ".7f")
 
-            figure = re.sub(r"(axis cs:8\.21,)[.0-9]+", label, figure)
-        (out / f"figure{j}.tex").write_text(figure + "\n", encoding="utf-8")
+            panel = re.sub(r"(axis cs:8\.21,)[.0-9]+", label, panel)
+        return panel
+
+    for name, template in zip(("1", "2", "S1"), templates, strict=True):
+        figure = re.sub(r"\\begin{tikzpicture}.*?\\end{tikzpicture}", render, template, flags=re.S)
+        (out / f"figure{name}.tex").write_text(figure + "\n", encoding="utf-8")
+    if next(plots, None) is not None:
+        raise ValueError(f"Missing panel in {model}")
+
 
 
 def verify_inputs(model, tex, out):
@@ -256,12 +281,46 @@ def verify_inputs(model, tex, out):
             name, k = ROTATION_PATHS[source]
             require(([source, k, *r] for r in data(inputs / f"{name}.csv")), name)
         require(data(out / "rotated_full.csv")[1:], "rotated polynomials")
+        require(
+            ([g, *r] for g in ("2", "5") for r in data(inputs / f"path{g}.csv")),
+            "torque inputs",
+        )
+
+
+def verify_fields(model, tex, out):
+    """The inequalities printed in the Letters must enclose the computed bounds."""
+    filename = "figure1.csv" if model == "ising" else "field_response.csv"
+    with (out / filename).open(newline="") as f:
+        rows = {r["p"]: r for r in csv.DictReader(f)}
+
+    def check(p, name, left, right):
+        row = rows[p]
+        assert Decimal(left) <= Decimal(row[name + "_lo"])
+        assert Decimal(right) >= Decimal(row[name + "_hi"])
+        assert f"[{left},{right}]" in tex
+
+    if model == "ising":
+        assert Decimal(rows["0.0500"]["T2_lo"]) > Decimal("0.384") and r"\mathcal T>0.384" in tex
+        assert Decimal(rows["0.0500"]["T5_hi"]) < Decimal("0.343") and r"\mathcal T<0.343" in tex
+        check("0.2000", "mz2", "0.770", "0.911")
+        check("0.2000", "mz5", "0.321", "0.513")
+    else:
+        check("0.3000", "S", "0.3858", "0.3970")
+        check("0.3000", "spin", "0.415", "0.436")
+        check("0.3000", "E", "-1.715", "-1.707")
+        assert Decimal(rows["0.3000"]["S_hi"]) < Decimal(rows["0.3000"]["spin_lo"])
+        assert tuple(Decimal(rows["0.0000"][k]) for k in ("example_0", "example_028")) == (
+            Decimal("0"), Decimal("0.28")
+        )
+        free = data(out / "bounds.csv")[-1][-2:]
+        assert all(f"{Decimal(v):.3f}t" in tex for v in free)
 
 
 def verify_manuscript(model, out):
     formatter = ising_rows if model == "ising" else hubbard_rows
     tex = (DOCS / f"{model}.tex").read_text(encoding="utf-8")
     verify_inputs(model, tex, out)
+    verify_fields(model, tex, out)
     figures(model, out, tex)
     fragments = {"table1": formatter(data(out / "table1.csv")[1:])}
     if model == "ising":
@@ -277,7 +336,7 @@ def verify_manuscript(model, out):
         if not content:
             raise ValueError(f"No rows for {model}/{name}")
         (out / f"{name}.tex").write_text(content + "\n", encoding="utf-8")
-    for name in ("figure1", "figure2", *fragments):
+    for name in ("figure1", "figure2", "figureS1", *fragments):
         fragment = (out / f"{name}.tex").read_text(encoding="utf-8").strip()
         if fragment not in tex:
             raise ValueError(f"Generated {name} differs from docs/{model}.tex.")

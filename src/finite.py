@@ -6,7 +6,7 @@ site, i.e. c[k]=moment_(k-1)/k in the Letter. c[0] is the energy at x=0.
 
 from dataclasses import dataclass
 from fractions import Fraction as F
-from math import lcm
+from math import isqrt, lcm
 
 import mpmath as mp
 
@@ -220,3 +220,105 @@ def gauss(c, x=1):
 
 def taylor(c, x=1):
     return mp.fsum(real(v) * real(x) ** k for k, v in enumerate(c))
+
+
+# Exact finite-field response from the derivative moments.
+def solve(M, y):
+    """Small exact linear solve, entries in Q."""
+    n = len(y)
+    z = [row[:] + [v] for row, v in zip(M, y)]
+    for i in range(n):
+        j = next(j for j in range(i, n) if z[j][i])
+        z[i], z[j] = z[j], z[i]
+        z[i] = [v / z[i][i] for v in z[i]]
+        for j in range(n):
+            if i != j:
+                z[j] = [v - z[j][i] * w for v, w in zip(z[j], z[i])]
+    return [row[-1] for row in z]
+
+
+def coeff(p, q, k):
+    return sum(p[k - j] * q[j] for j in range(max(0, k + 1 - len(p)), min(k + 1, len(q))))
+
+
+def pade(c, L, M, dc=None):
+    """P/Q and (optionally) dP/dU and dQ/dU. Q(0)=1."""
+    ks = list(range(L + 1, L + M + 1))
+    mat = [[c[k - j] if k >= j else F(0) for j in range(1, M + 1)] for k in ks]
+    q = [F(1)] + solve(mat, [-c[k] for k in ks])
+    p = [coeff(c, q, k) for k in range(L + 1)]
+    assert all(coeff(c, q, k) == 0 for k in ks)
+    if dc is None:
+        return p, q
+    dq = [F(0)] + solve(mat, [-coeff(dc, q, k) for k in ks])
+    dp = [coeff(dc, q, k) + coeff(c, dq, k) for k in range(L + 1)]
+    assert all(coeff(dc, q, k) + coeff(c, dq, k) == 0 for k in ks)
+    return p, q, dp, dq
+
+
+def polyval(p, z):
+    y = F(0)
+    for a0 in p[::-1]:
+        y = y * z + a0
+    return y
+
+
+def outward(band, digits):
+    """Two decimal strings, with rounding away from the interval."""
+
+    def fixed(x):
+        a, b = divmod(abs(x), 10**digits)
+        return ("-" if x < 0 else "") + str(a) + "." + str(b).zfill(digits)
+
+    lo, hi = band
+    assert lo <= hi
+    return fixed(lo * 10**digits // 1), fixed(-((-hi) * 10**digits // 1))
+
+
+def root_bound(z, upper, digits=15):
+    """Directed rational bound on sqrt(z), including exact zeros."""
+    scale = 10**digits
+    n = isqrt((z * scale**2) // 1)
+    if upper and n**2 < z * scale**2:
+        n += 1
+    return F(n, scale)
+
+
+def field_factor(p, N):
+    """tanh(N atanh(p)), rational for rational fields."""
+    u, v = (1 + p) ** N, (1 - p) ** N
+    return (u - v) / (u + v)
+
+
+def response_enclosure(c, C):
+    """Bound B=2p e'(1-p^2)/C directly from the N nonconstant coefficients.
+
+    These data have full-rank moment matrices. For the upper bound also apply
+    Gauss to the measure lambda*(1-lambda) d rho (the Lobatto bound).
+    """
+    N = len(c) - 1
+    m = N // 2
+    assert N == 2 * m and m >= 2 and all(isinstance(z, F) for z in c)
+    mu = [j * c[j] for j in range(1, N + 1)]
+    P, Q = pade(mu, m - 1, m)
+    V, W = pade([mu[j] - mu[j + 1] for j in range(1, N - 1)], m - 2, m - 1)
+
+    def bounds(p):
+        assert isinstance(p, F) and 0 <= p < 1
+        if p == 0:
+            return F(0), F(1)  # no information on spontaneous order
+        x = 1 - p**2
+        lo = 2 * p * polyval(P, x) / (C * polyval(Q, x))
+        weighted = polyval(V, x) / polyval(W, x)
+        lobatto = 2 * (mu[0] + x * (mu[1] - mu[0]) - x**2 * weighted) / (C * p)
+        hi = min(F(1), lo / field_factor(p, N)**2, lobatto)
+        assert 0 <= lo <= hi
+        return lo, hi
+
+    return bounds
+
+
+def field_grid(end):
+    """Dimensionless longitudinal field p, resolved more finely near zero."""
+    for j in [0, 1, 4, 10, *range(25, 1000, 25), *range(1000, end + 1, 100)]:
+        yield f"{j // 10000}.{j % 10000:04d}", F(j, 10000)

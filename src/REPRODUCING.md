@@ -13,25 +13,34 @@ python3 src/reproduce.py --checks --out reproduced
 
 Omit `--checks` for the shorter run. Choose `--model ising` or `--model hubbard` to run only one analysis. Without `--out` the driver uses a temporary directory. It does not change the published manuscripts or stored results.
 
-Each model has a subdirectory under `src/data/` for inputs and `src/results/` for reference outputs. The driver writes full diagnostics under `reproduced/ising/` and `reproduced/hubbard/`. It checks the embedded input series, both figures and every main and supplemental table against the TeX sources. It verifies the archived results, requiring exact matches for fractions and the directed bounds in the Hubbard certificate files. Floating-point comparisons allow small round-off differences. The finite-region inequalities are checked with integers when `--checks` is enabled.
+Each model has a subdirectory under `src/data/` for inputs and `src/results/` for reference outputs. The driver writes full diagnostics under `reproduced/ising/` and `reproduced/hubbard/`. It checks the embedded input series, the three figures in each paper and every main and supplemental table against the TeX sources. It verifies the archived results, requiring exact matches for fractions, field bands and the Hubbard interval files. Floating-point comparisons allow small round-off differences. The finite-region inequalities are checked with integers when `--checks` is enabled.
 
 | File in `src/` | Role | Selected outputs |
 | --- | --- | --- |
 | [reproduce.py](reproduce.py) | Checks both analyses against the embedded inputs, figures and tables | PGFPlots figures and LaTeX rows |
 | [rebuild.py](rebuild.py) | Compiles the C++17 sources in [cpp/](cpp/) and checks the generated coefficients | Input series |
-| [finite.py](finite.py) | Finite-system expansion and Gaussian quadrature shared by both models | `plaquette.csv` for each model |
+| [finite.py](finite.py) | Shared finite-system expansion, Gaussian quadrature and finite-field response bounds | `plaquette.csv` for each model |
 | [ising_cn.py](ising_cn.py) | Exact rational functions, pinned clusters and open rectangles, Ising S1 and S3 | `rational.csv`, `pinned.csv`, `rotation.csv` |
-| [ising.py](ising.py) | Critical field, gap, exponents and nonlinear susceptibilities, Ising S2–S6 | `figure2.csv`, `table1.csv`, `field_sensitivity.csv`, `alpha_by_m.csv` |
+| [ising.py](ising.py) | Torque, critical field, gap, exponents and nonlinear response, Ising S2–S6 and S10 | `figure1.csv`, `figureS1.csv`, `figure2.csv`, `table1.csv`, `field_sensitivity.csv`, `alpha_by_m.csv` |
 | [ising_bounds.py](ising_bounds.py) | Integer checks of both finite-region inequalities, Ising S7–S8 | `upper.csv`, `lower.csv` |
-| [hubbard.py](hubbard.py) | Extrapolations, energy bounds, open rectangles and exact diagonalization, Hubbard S1–S7 | `bulk.csv`, `table1.csv`, `bounds.csv`, `occupancy_bounds.csv` |
+| [hubbard.py](hubbard.py) | Field response, extrapolations, energy bounds and finite lattices, Hubbard S1–S8 and S10 | `field_response.csv`, `bulk.csv`, `table1.csv`, `bounds.csv`, `occupancy_bounds.csv` |
 | [hubbard_bounds.py](hubbard_bounds.py) | Rational sign test, independent quadrature enclosures and moment examples, Hubbard S7–S8 | `weak_sign.csv`, `estimator_intervals.csv`, `moment_examples.csv` |
 
 For the Ising model, `python3 src/ising_cn.py --formula 3` prints the third rational function. Use `--derive 8 1/3` to compute the first eight coefficients by direct cluster subtraction.
 
+## Field response and figures
+
+For each paper the driver writes `figure1.tex`, `figure2.tex` and `figureS1.tex`. Each fragment reproduces the matching float in the self-contained TeX source. The driver checks the plotted sample points and the rounded intervals in the text. Lines between samples guide the eye.
+
+- [Ising Fig. 1](results/ising/figure1.csv) uses the ten exact coefficients in `path2.csv` and `path5.csv` divided by $g=2,5$, respectively. At a given $p=h_z/\Gamma$, `T` is the restoring torque in units of $\Gamma$ per site and `mz` is the longitudinal Pauli polarization. The suffix 2 or 5 is $g$. [Fig. S1](results/ising/figureS1.csv) retains the normalized coefficient sequences, including the near-critical path.
+- [Hubbard Figs. 2 and S1(a)](results/hubbard/field_response.csv) use the eight exact $U/t=4$ coefficients with $A=4t$. At $p=h/A$ the hopping is $t\sqrt{1-p^2}$. `S` is the slope in spin units, `spin` the induced staggered spin and `E` the conventional energy per site in units of $t$. Spin and slope differ because the hopping also changes. The `example_0` and `example_028` curves use the S8 mixtures at $E_\star/t=-0.860$. These illustrate allowed slopes using a common energy chosen for display. Their weights use numerical quadrature. The proof uses rational intervals.
+- The `_lo` and `_hi` columns round outwards. At $p=0$ the torque and spin bounds revert to their physical ranges. The field table uses the same 96-panel integration mesh at every field. For the sharper zero-field result see [bounds.csv](results/hubbard/bounds.csv), which combines the 512-panel lower sum with a Slater upper bound. Its last two columns give the free-band errors relative to $-16/\pi^2$.
+- With $N=2m$, `finite.response_enclosure` evaluates the Gaussian derivative by an exact $[m-1/m]$ fraction. The upper band uses the tighter of the relative bound, the Gauss–Lobatto rule and the physical cap. The second Gaussian rule acts on the weighted measure $\lambda(1-\lambda)\,d\rho$ and uses only the original moment differences. Both models use full-rank moment matrices at the couplings shown. No continuation through zero field is used for these bands.
+
 ## Reading the diagnostics
 
 - **Ising.** Table I compares direct and mapped estimates at the modified-ratio field. The $\eta$ row uses the gap to eliminate the coupling and therefore has one estimate. `inverse_pade.csv` lists individual continuations, and `inverse_summary.csv` gives their medians. Direct reversion is checked by Lagrange inversion with exact rational arithmetic. `field_sensitivity.csv` compares three input fields for Table S1. Table S2 uses the $\rho=0.52$ rows of `nonlinear_summary.csv`. Empty groups in `alpha_by_m.csv` have no admissible fits.
-- **Hubbard.** `curvature.csv` gives both orders and their magnetization range tests for Table S1. `poles.csv` records the number of denominator zeros and the numerical roots. `weak_sign.csv` gives the one-sided bounds in Table S2. `moment_examples.csv` contains the data of Table S3, including lower bounds on leading minors and Bernstein coefficients. The examples share eight input moments and allow different slopes at a common energy. They refer to a class of functions.
+- **Hubbard.** `curvature.csv` gives both orders and their magnetization range tests for Table S1. `poles.csv` records the number of denominator zeros and the numerical roots. `weak_sign.csv` gives the one-sided bounds in Table S2. `moment_examples.csv` contains the data of Table S3, including lower bounds on leading minors and Bernstein coefficients. For each of three slopes the two rows bracket a common endpoint energy. Convex mixtures give any intercept from zero to 0.28 in this class of functions.
 - **Error interpretation.** `estimator_intervals.csv` bounds evaluation of the eighth-order estimators, including integration and directed rounding. The free row leaves the derivative blank because the free-band input has no interaction derivative. The bounds on the physical energy and double occupancy at $U/t=4$ use the archived exact coefficients, Gaussian quadrature, the Slater trial state and concavity. See `bounds.csv` and `occupancy_bounds.csv`.
 
 ## Regenerate the series
